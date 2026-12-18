@@ -3,18 +3,20 @@ import { getPortfolioContent } from "@/lib/storage";
 import { SiteHeader } from "@/components/site-header";
 import { SiteFooter } from "@/components/site-footer";
 import { Statement } from "@/components/statement";
+import { RichText } from "@/components/rich-text";
+import { designStyle } from "@/lib/design";
 import { EntryList } from "@/components/entry-list";
 
 export const dynamic = "force-dynamic";
 
 export default async function HomePage() {
-  const { settings, pages, home } = await getPortfolioContent();
+  const { settings, pages, home, design } = await getPortfolioContent();
   const cvPage = pages.find((page) => page.slug === "cv" && page.entries.length > 0);
   const experience = pages.find((page) => page.slug === "experience");
   const themes = home.researchThemes.split(",").map((theme) => theme.trim()).filter(Boolean);
 
   return (
-    <div className="site">
+    <div className="site" style={designStyle(design)}>
       <SiteHeader settings={settings} pages={pages} />
       <main>
         <section className="hero wrap">
@@ -30,11 +32,11 @@ export default async function HomePage() {
 
         <section className="band-pale" aria-label="About">
           <div className="wrap">
-            <Statement text={home.statement} notes={home.notes} />
+            <Statement text={home.statement} notes={home.notes.map((note) => ({ phrase: note.phrase, body: note.text.trim() ? <RichText text={note.text} /> : null }))} />
             {settings.introduction && (
               <details className="biography">
                 <summary>Read the full biography</summary>
-                <p>{settings.introduction}</p>
+                <RichText text={settings.introduction} />
               </details>
             )}
           </div>
@@ -45,7 +47,7 @@ export default async function HomePage() {
             <div className="wrap">
               <h2 className="research-heading">{home.researchHeading}</h2>
               <div className="research-body">
-                <p>{home.researchText}</p>
+                <RichText text={home.researchText} />
                 {themes.length > 0 && <ul>{themes.map((theme) => <li key={theme}>{theme}</li>)}</ul>}
               </div>
             </div>
@@ -64,7 +66,7 @@ export default async function HomePage() {
           <section className="band-pale">
             <div className="wrap">
               <h2 className="about-heading">{home.aboutHeading}</h2>
-              <p className="about-text">{settings.about}</p>
+              <RichText className="about-text" text={settings.about} />
             </div>
           </section>
         )}

@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 import { getPortfolioContent } from "@/lib/storage";
 import { SiteHeader } from "@/components/site-header";
 import { SiteFooter } from "@/components/site-footer";
+import { designStyle } from "@/lib/design";
 import { EntryList } from "@/components/entry-list";
 
 export const dynamic = "force-dynamic";
@@ -18,7 +19,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 
 export default async function ContentPage({ params }: Props) {
   const { slug } = await params;
-  const { settings, pages, home } = await getPortfolioContent();
+  const { settings, pages, home, design } = await getPortfolioContent();
   const page = pages.find((item) => item.slug === slug);
   if (!page) notFound();
   // The CV also lists the roles kept on the Experience page, so they are
@@ -26,7 +27,7 @@ export default async function ContentPage({ params }: Props) {
   const experience = slug === "cv" ? pages.find((item) => item.slug === "experience") : undefined;
 
   return (
-    <div className="site">
+    <div className="site" style={designStyle(design)}>
       <SiteHeader settings={settings} pages={pages} currentSlug={slug} />
       <main className="wrap inner-page">
         <h1>{page.title}</h1>

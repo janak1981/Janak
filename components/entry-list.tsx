@@ -1,3 +1,4 @@
+import { RichText } from "@/components/rich-text";
 import type { PortfolioEntry } from "@/lib/content";
 
 export function EntryList({ entries, level = 2 }: { entries: PortfolioEntry[]; level?: 2 | 3 }) {
@@ -9,7 +10,7 @@ export function EntryList({ entries, level = 2 }: { entries: PortfolioEntry[]; l
           <Heading>
             {entry.href ? <a href={entry.href} target="_blank" rel="noreferrer">{entry.title}</a> : entry.title}
           </Heading>
-          <p>{entry.description}</p>
+          <RichText text={entry.description} />
           <p className="entry-when">{entry.meta}</p>
         </li>
       ))}

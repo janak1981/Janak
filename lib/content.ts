@@ -1,3 +1,5 @@
+import { completeDesign, defaultDesign, type SiteDesign } from "@/lib/design";
+
 export type PortfolioEntry = {
   title: string;
   meta: string;
@@ -50,9 +52,10 @@ export type PortfolioContent = {
   settings: PortfolioSettings;
   pages: PortfolioPage[];
   home?: PortfolioHome;
+  design?: SiteDesign;
 };
 
-export type CompletePortfolioContent = PortfolioContent & { home: PortfolioHome };
+export type CompletePortfolioContent = PortfolioContent & { home: PortfolioHome; design: SiteDesign };
 
 const starterHome: PortfolioHome = {
   headline: "Ideas deserve room to grow.",
@@ -93,6 +96,7 @@ const starterHome: PortfolioHome = {
 
 export const starterContent: CompletePortfolioContent = {
   home: starterHome,
+  design: defaultDesign,
   settings: {
     name: "Janak BC",
     role: "Educator · Researcher · Writer",
@@ -233,6 +237,7 @@ export function completeContent(content: PortfolioContent): CompletePortfolioCon
   return {
     ...content,
     home: completeHome(content.home),
+    design: completeDesign(content.design),
     pages: content.pages.map((page) => {
       const entries = page.entries.filter((entry) => !placeholderDescriptions.has(entry.description));
       if (entries.length === page.entries.length) return page;

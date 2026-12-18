@@ -1,7 +1,9 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { DesignEditor } from "./design-editor";
 import { HomeEditor } from "./home-editor";
+import { RichEditor } from "./rich-editor";
 import Link from "next/link";
 import {
   ArrowLeft,
@@ -14,6 +16,7 @@ import {
   FileText,
   LayoutDashboard,
   LogOut,
+  Palette,
   Plus,
   Search,
   Save,
@@ -29,7 +32,7 @@ import {
   type PortfolioPage,
 } from "@/lib/content";
 
-type Section = "overview" | "pages" | "profile";
+type Section = "design" | "overview" | "pages" | "profile";
 
 export function AdminApp({
   initialContent,
@@ -47,6 +50,8 @@ export function AdminApp({
   const [notice, setNotice] = useState("");
   const [errorMessage, setErrorMessage] = useState("");
   const [busy, setBusy] = useState(false);
+  // Remounts the entry editors when entries are moved or deleted.
+  const [editorVersion, setEditorVersion] = useState(0);
   const unsaved = content !== savedContent;
 
   useEffect(() => {
@@ -208,12 +213,14 @@ export function AdminApp({
     if (!page || index === 0) return;
     const entries = [...page.entries];
     [entries[index - 1], entries[index]] = [entries[index], entries[index - 1]];
+    setEditorVersion((version) => version + 1);
     updatePage(pageId, { entries });
   }
 
   function removeEntry(pageId: string, index: number) {
     const page = content.pages.find((item) => item.id === pageId);
     if (!page) return;
+    setEditorVersion((version) => version + 1);
     updatePage(pageId, { entries: page.entries.filter((_entry, itemIndex) => itemIndex !== index) });
   }
 
@@ -234,6 +241,7 @@ export function AdminApp({
           <div className="studio-nav-group">
             <span className="sidebar-label">WEBSITE</span>
             <button className={`sidebar-item ${section === "profile" ? "selected" : ""}`} onClick={() => { setSection("profile"); setSelectedPageId(null); }}><UserRound size={17} /> Home</button>
+            <button className={`sidebar-item ${section === "design" ? "selected" : ""}`} onClick={() => { setSection("design"); setSelectedPageId(null); }}><Palette size={17} /> Design</button>
             <button className={`sidebar-item ${section === "pages" && !activePage ? "selected" : ""}`} onClick={() => { setSection("pages"); setSelectedPageId(null); }}><FileText size={17} /> Pages <span className="sidebar-count">{content.pages.length}</span></button>
           </div>
           <div className="studio-nav-group">
@@ -257,7 +265,7 @@ export function AdminApp({
 
       <section className="admin-main">
         <header className="admin-topbar">
-          <div><span>JANAK STUDIO</span><span className="crumb-divider">/</span><strong>{activePage ? activePage.title : section === "overview" ? "Dashboard" : section === "pages" ? "Pages" : "Homepage"}</strong></div>
+          <div><span>JANAK STUDIO</span><span className="crumb-divider">/</span><strong>{activePage ? activePage.title : section === "overview" ? "Dashboard" : section === "design" ? "Design" : section === "pages" ? "Pages" : "Homepage"}</strong></div>
           <button className="studio-search-trigger" onClick={() => { setSearchQuery(""); setSearchOpen(true); }} aria-label="Search portfolio content">
             <Search size={14} /><span>Search</span><kbd>⌘K</kbd>
           </button>
@@ -279,6 +287,12 @@ export function AdminApp({
               onSelectPage={(pageId) => { setSection("pages"); setSelectedPageId(pageId); }}
             />
           )}
+          {section === "design" && (
+            <section className="editor-view wide">
+              <div className="editor-title"><div><h1>Design</h1><p>Choose how the whole site looks. The preview changes straight away; visitors see it after you save.</p></div><button className="button button-dark" onClick={() => void saveContent(content)} disabled={busy || !storageConfigured}><Save size={15} /> Save changes</button></div>
+              <DesignEditor design={content.design} onChange={(design) => setContent((current) => ({ ...current, design }))} />
+            </section>
+          )}
           {section === "profile" && (
             <section className="editor-view">
               <div className="editor-title"><div><h1>Home page</h1><p>Everything on your home page, in the order visitors see it. Press Save changes to publish.</p></div><button className="button button-dark" onClick={() => void saveContent(content)} disabled={busy || !storageConfigured}><Save size={15} /> Save changes</button></div>
@@ -290,8 +304,8 @@ export function AdminApp({
                   <label>Location<input value={content.settings.location} onChange={(event) => updateSettings("location", event.target.value)} /></label>
                   <label>Email address<input type="email" value={content.settings.email} onChange={(event) => updateSettings("email", event.target.value)} /></label>
                   <label>Availability<input value={content.settings.availability} onChange={(event) => updateSettings("availability", event.target.value)} /></label>
-                  <label className="full-field">Full biography<textarea rows={8} value={content.settings.introduction} onChange={(event) => updateSettings("introduction", event.target.value)} /></label>
-                  <label className="full-field">Teaching and approach<textarea rows={8} value={content.settings.about} onChange={(event) => updateSettings("about", event.target.value)} /></label>
+                  <RichEditor label="Full biography" value={content.settings.introduction} onChange={(value) => updateSettings("introduction", value)} />
+                  <RichEditor label="Teaching and approach" value={content.settings.about} onChange={(value) => updateSettings("about", value)} />
                 </div>
                 <div className="social-editor">
                   <div className="social-editor-heading"><div><strong>Social links</strong><span>Add links to your academic profiles or other websites.</span></div><button className="small-add" onClick={addSocial}><Plus size={14} /> Add link</button></div>
@@ -345,7 +359,7 @@ export function AdminApp({
                     <div className="form-grid">
                       <label>Title<input value={entry.title} onChange={(event) => updateEntry(activePage.id, index, "title", event.target.value)} /></label>
                       <label>Date, type, or context<input value={entry.meta} onChange={(event) => updateEntry(activePage.id, index, "meta", event.target.value)} /></label>
-                      <label className="full-field">Description<textarea rows={3} value={entry.description} onChange={(event) => updateEntry(activePage.id, index, "description", event.target.value)} /></label>
+                      <RichEditor key={`${activePage.id}-${index}-${editorVersion}`} label="Description" value={entry.description} onChange={(value) => updateEntry(activePage.id, index, "description", value)} />
                       <label className="full-field">Link (optional)<input type="url" placeholder="https://" value={entry.href} onChange={(event) => updateEntry(activePage.id, index, "href", event.target.value)} /></label>
                     </div>
                   </div>

@@ -3,6 +3,7 @@
 import { FileText } from "lucide-react";
 import type { PortfolioHome } from "@/lib/content";
 import { PortraitField } from "./portrait-field";
+import { RichEditor } from "./rich-editor";
 
 type TextField = Exclude<keyof PortfolioHome, "notes">;
 
@@ -56,10 +57,7 @@ export function HomeEditor({
         <div className="form-grid">
           {area("statement", "Introduction", 4, "Put [square brackets] around a phrase to give it a note below.")}
           {phrases.map((phrase) => (
-            <label className="full-field" key={phrase}>
-              Note for “{phrase}”
-              <textarea rows={3} value={home.notes.find(sameAs(phrase))?.text ?? ""} onChange={(event) => setNote(phrase, event.target.value)} />
-            </label>
+            <RichEditor key={phrase} label={`Note for “${phrase}”`} value={home.notes.find(sameAs(phrase))?.text ?? ""} onChange={(text) => setNote(phrase, text)} />
           ))}
         </div>
       </div>
@@ -67,7 +65,7 @@ export function HomeEditor({
         <div className="panel-heading"><FileText size={17} /><div><strong>Research</strong><span>Clear the question to hide this section.</span></div></div>
         <div className="form-grid">
           {input("researchHeading", "Research question")}
-          {area("researchText", "About the research", 4)}
+          <RichEditor label="About the research" value={home.researchText} onChange={(researchText) => onChange({ researchText })} onDarkBackground />
           {input("researchThemes", "Themes", "Separate themes with commas.")}
         </div>
       </div>
