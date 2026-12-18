@@ -1,5 +1,6 @@
 import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
+import { isSignedOutError } from "@/lib/auth-session";
 
 function redirectToSetup(request: NextRequest, response: NextResponse, reason: string) {
   const redirect = NextResponse.redirect(
@@ -36,7 +37,7 @@ export async function proxy(request: NextRequest) {
   });
 
   const { data: { user }, error: userError } = await supabase.auth.getUser();
-  if (userError) {
+  if (userError && !isSignedOutError(userError)) {
     console.error("Unable to verify an admin route session:", userError.message);
     return redirectToSetup(request, response, "unavailable");
   }

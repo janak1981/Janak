@@ -1,9 +1,12 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { HomeEditor } from "./home-editor";
+import { PasswordPanel } from "./password-panel";
 import Link from "next/link";
 import {
   ArrowLeft,
+  ArrowUp,
   ArrowUpRight,
   BookOpen,
   Check,
@@ -25,11 +28,14 @@ import {
   UserRound,
 } from "lucide-react";
 import {
+  completeContent,
   isPortfolioContent,
   normalizeSlug,
   starterContent,
+  type CompletePortfolioContent,
   type PortfolioContent,
   type PortfolioEntry,
+  type PortfolioHome,
   type PortfolioPage,
 } from "@/lib/content";
 import { hasSupabaseConfig } from "@/lib/supabase";
@@ -48,7 +54,9 @@ export function AdminApp({ initialAdminEmail = "" }: { initialAdminEmail?: strin
   const [registrationAvailable, setRegistrationAvailable] = useState(false);
   const [registrationMode, setRegistrationMode] = useState(false);
   const [resetSent, setResetSent] = useState(false);
-  const [content, setContent] = useState<PortfolioContent>(starterContent);
+  const [content, setContent] = useState<CompletePortfolioContent>(starterContent);
+  const [contentLoaded, setContentLoaded] = useState(false);
+  const [recovering, setRecovering] = useState(false);
   const [section, setSection] = useState<Section>("overview");
   const [selectedPageId, setSelectedPageId] = useState<string | null>(null);
   const [searchOpen, setSearchOpen] = useState(false);
@@ -114,7 +122,8 @@ export function AdminApp({ initialAdminEmail = "" }: { initialAdminEmail?: strin
         setReady(true);
       }
     });
-    const { data } = supabaseBrowser.auth.onAuthStateChange((_event, session) => {
+    const { data } = supabaseBrowser.auth.onAuthStateChange((event, session) => {
+      if (event === "PASSWORD_RECOVERY") setRecovering(true);
       if (!session) {
         setAuthenticated(false);
         setReady(true);
@@ -161,14 +170,16 @@ export function AdminApp({ initialAdminEmail = "" }: { initialAdminEmail?: strin
       .then(({ data, error }) => {
         if (!active) return;
         if (error) {
-          setErrorMessage(error.message);
+          setErrorMessage(`Your saved content could not be loaded. Reload this page before editing. (${error.message})`);
           return;
         }
-        if (data?.data && isPortfolioContent(data.data)) {
-          setContent(data.data);
-        } else {
-          setErrorMessage("Your portfolio is ready to set up. Save your changes to publish the starter content.");
+        if (data?.data && !isPortfolioContent(data.data)) {
+          setErrorMessage("Your saved content is in a format this editor can’t read, so saving is turned off to protect it.");
+          return;
         }
+        if (data?.data) setContent(completeContent(data.data));
+        else setErrorMessage("Nothing has been published yet. Save your changes to publish this starting content.");
+        setContentLoaded(true);
       });
     return () => { active = false; };
   }, [authenticated]);
@@ -262,7 +273,11 @@ export function AdminApp({ initialAdminEmail = "" }: { initialAdminEmail?: strin
     else setNotice("You’re signed out.");
   }
 
-  async function saveContent(next: PortfolioContent) {
+  async function saveContent(next: CompletePortfolioContent) {
+    if (supabaseBrowser && !contentLoaded) {
+      setErrorMessage("Your saved content hasn’t loaded, so nothing was saved. Reload this page and try again.");
+      return;
+    }
     const slugs = next.pages.map((page) => page.slug);
     if (slugs.some((slug) => !slug || slug === "admin")) {
       setErrorMessage("Each page needs a URL slug, and “admin” is reserved.");
@@ -306,7 +321,7 @@ export function AdminApp({ initialAdminEmail = "" }: { initialAdminEmail?: strin
       const savedContent = window.localStorage.getItem(localPreviewStorageKey);
       if (savedContent) {
         const parsed: unknown = JSON.parse(savedContent);
-        setContent(isPortfolioContent(parsed) ? parsed : starterContent);
+        setContent(isPortfolioContent(parsed) ? completeContent(parsed) : starterContent);
       }
     } catch (error) {
       console.error("Unable to restore the local portfolio preview:", error);
@@ -326,6 +341,10 @@ export function AdminApp({ initialAdminEmail = "" }: { initialAdminEmail?: strin
         [field]: value,
       },
     }));
+  }
+
+  function updateHome(updates: Partial<PortfolioHome>) {
+    setContent((current) => ({ ...current, home: { ...current.home, ...updates } }));
   }
 
   function updateSocial(index: number, field: "label" | "href", value: string) {
@@ -373,7 +392,7 @@ export function AdminApp({ initialAdminEmail = "" }: { initialAdminEmail?: strin
       slug: "new-page",
       title: "New page",
       navLabel: "New page",
-      eyebrow: "A NEW CHAPTER",
+      eyebrow: "",
       description: "A short introduction to this page.",
       kind: "cards",
       entries: [],
@@ -405,6 +424,14 @@ export function AdminApp({ initialAdminEmail = "" }: { initialAdminEmail?: strin
     updatePage(pageId, {
       entries: [...page.entries, { title: "", meta: "", description: "", href: "" }],
     });
+  }
+
+  function moveEntryUp(pageId: string, index: number) {
+    const page = content.pages.find((item) => item.id === pageId);
+    if (!page || index === 0) return;
+    const entries = [...page.entries];
+    [entries[index - 1], entries[index]] = [entries[index], entries[index - 1]];
+    updatePage(pageId, { entries });
   }
 
   function removeEntry(pageId: string, index: number) {
@@ -554,6 +581,7 @@ export function AdminApp({ initialAdminEmail = "" }: { initialAdminEmail?: strin
         <div className="admin-content">
           {previewMode && <div className="preview-banner"><CircleHelp size={16} /><span><strong>Local preview mode</strong> Edits are saved only in this browser. They are not published to Janak’s live site.</span><button onClick={signOut}>Exit preview</button></div>}
           {errorMessage && <div className="admin-error banner">{errorMessage}</div>}
+          {recovering && <PasswordPanel onDone={() => setRecovering(false)} />}
           {section === "overview" && (
             <Overview
               content={content}
@@ -566,18 +594,17 @@ export function AdminApp({ initialAdminEmail = "" }: { initialAdminEmail?: strin
           )}
           {section === "profile" && (
             <section className="editor-view">
-              <div className="editor-title"><div><span className="admin-kicker">YOUR DETAILS</span><h1>Profile & introduction</h1><p>This is the first thing visitors learn about you.</p></div><button className="button button-dark" onClick={() => void saveContent(content)} disabled={busy}><Save size={15} /> Save changes</button></div>
+              <div className="editor-title"><div><h1>Home page</h1><p>Everything on your home page, in the order visitors see it. Press Save changes to publish.</p></div><button className="button button-dark" onClick={() => void saveContent(content)} disabled={busy}><Save size={15} /> Save changes</button></div>
+              <HomeEditor home={content.home} onChange={updateHome} />
               <div className="editor-panel">
-                <div className="panel-heading"><UserRound size={17} /><div><strong>About you</strong><span>Name, role, and the small details.</span></div></div>
+                <div className="panel-heading"><UserRound size={17} /><div><strong>Your details</strong><span>Name, biography, and contact details.</span></div></div>
                 <div className="form-grid">
                   <label>Display name<input value={content.settings.name} onChange={(event) => updateSettings("name", event.target.value)} /></label>
-                  <label>Monogram<input maxLength={3} value={content.settings.initials} onChange={(event) => updateSettings("initials", event.target.value)} /></label>
-                  <label>Role or tagline<input value={content.settings.role} onChange={(event) => updateSettings("role", event.target.value)} /></label>
                   <label>Location<input value={content.settings.location} onChange={(event) => updateSettings("location", event.target.value)} /></label>
                   <label>Email address<input type="email" value={content.settings.email} onChange={(event) => updateSettings("email", event.target.value)} /></label>
                   <label>Availability<input value={content.settings.availability} onChange={(event) => updateSettings("availability", event.target.value)} /></label>
-                  <label className="full-field">Introduction<textarea rows={3} value={content.settings.introduction} onChange={(event) => updateSettings("introduction", event.target.value)} /></label>
-                  <label className="full-field">About<textarea rows={5} value={content.settings.about} onChange={(event) => updateSettings("about", event.target.value)} /></label>
+                  <label className="full-field">Full biography<textarea rows={8} value={content.settings.introduction} onChange={(event) => updateSettings("introduction", event.target.value)} /></label>
+                  <label className="full-field">Teaching and approach<textarea rows={8} value={content.settings.about} onChange={(event) => updateSettings("about", event.target.value)} /></label>
                 </div>
                 <div className="social-editor">
                   <div className="social-editor-heading"><div><strong>Social links</strong><span>Add links to your academic profiles or other websites.</span></div><button className="small-add" onClick={addSocial}><Plus size={14} /> Add link</button></div>
@@ -591,6 +618,7 @@ export function AdminApp({ initialAdminEmail = "" }: { initialAdminEmail?: strin
                   {content.settings.social.length === 0 && <p className="social-empty">No social links yet. Add any profiles you’d like visitors to find.</p>}
                 </div>
               </div>
+              {supabaseBrowser && <PasswordPanel />}
             </section>
           )}
           {section === "pages" && !activePage && (
@@ -620,15 +648,14 @@ export function AdminApp({ initialAdminEmail = "" }: { initialAdminEmail?: strin
                   <label>Navigation label<input value={activePage.navLabel} onChange={(event) => updatePage(activePage.id, { navLabel: event.target.value })} /></label>
                   <label>Page address<input value={activePage.slug} onChange={(event) => updatePage(activePage.id, { slug: normalizeSlug(event.target.value) })} /><small className="field-hint">Your page will be at /{activePage.slug || "your-page"}</small></label>
                   <label>Page style<select value={activePage.kind} onChange={(event) => updatePage(activePage.id, { kind: event.target.value as PortfolioPage["kind"] })}><option value="cards">Cards</option><option value="timeline">Timeline</option><option value="prose">Editorial</option><option value="links">Links</option></select></label>
-                  <label>Eyebrow<input value={activePage.eyebrow} onChange={(event) => updatePage(activePage.id, { eyebrow: event.target.value })} /></label>
                   <label>Short introduction<input value={activePage.description} onChange={(event) => updatePage(activePage.id, { description: event.target.value })} /></label>
                 </div>
               </div>
               <div className="editor-panel entries-panel">
-                <div className="panel-heading"><BookOpen size={17} /><div><strong>Page entries</strong><span>Add as many roles, articles, or links as you like.</span></div><button className="small-add" onClick={() => addEntry(activePage.id)}><Plus size={14} /> Add entry</button></div>
+                <div className="panel-heading"><BookOpen size={17} /><div><strong>Page entries</strong><span>Newest first. An empty page stays out of your site menu until you add an entry.</span></div><button className="small-add" onClick={() => addEntry(activePage.id)}><Plus size={14} /> Add entry</button></div>
                 {activePage.entries.map((entry, index) => (
                   <div className="entry-editor" key={`${activePage.id}-${index}`}>
-                    <div className="entry-editor-title"><span>ENTRY {String(index + 1).padStart(2, "0")}</span><button onClick={() => removeEntry(activePage.id, index)} aria-label="Delete entry"><Trash2 size={15} /></button></div>
+                    <div className="entry-editor-title"><span>ENTRY {String(index + 1).padStart(2, "0")}</span><span className="entry-editor-actions">{index > 0 && <button onClick={() => moveEntryUp(activePage.id, index)} aria-label={`Move ${entry.title || "entry"} up`}><ArrowUp size={16} /></button>}<button onClick={() => removeEntry(activePage.id, index)} aria-label={`Delete ${entry.title || "entry"}`}><Trash2 size={15} /></button></span></div>
                     <div className="form-grid">
                       <label>Title<input value={entry.title} onChange={(event) => updateEntry(activePage.id, index, "title", event.target.value)} /></label>
                       <label>Date, type, or context<input value={entry.meta} onChange={(event) => updateEntry(activePage.id, index, "meta", event.target.value)} /></label>

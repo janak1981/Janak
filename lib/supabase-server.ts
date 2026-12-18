@@ -1,5 +1,6 @@
 import { createServerClient } from "@supabase/ssr";
 import { cookies } from "next/headers";
+import { isSignedOutError } from "@/lib/auth-session";
 
 const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
 const anonKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
@@ -35,7 +36,7 @@ export async function getAdminAccess(): Promise<AdminAccess> {
   });
 
   const { data: { user }, error: userError } = await supabase.auth.getUser();
-  if (userError) {
+  if (userError && !isSignedOutError(userError)) {
     console.error("Unable to verify the admin session:", userError.message);
     return { status: "error" };
   }

@@ -1,24 +1,19 @@
 import type { Metadata } from "next";
+import "@fontsource-variable/anek-latin";
+import "@fontsource/martel/latin-400.css";
 import "./globals.css";
+import "./site.css";
 
 export const metadata: Metadata = {
-  title: "Janak — Educator, Researcher & Writer",
-  description:
-    "The academic portfolio of Janak: teaching, research, writing, and ideas.",
-  metadataBase: new URL("https://janak-nine.vercel.app"),
+  title: "Janak BC, educator, researcher and writer",
+  description: "The academic portfolio of Janak BC: teaching, research, writing, and ideas.",
+  metadataBase: new URL("https://janakbahadur.com.np"),
 };
 
-export default function RootLayout({
-  children,
-}: Readonly<{
-  children: React.ReactNode;
-}>) {
+export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
     <html lang="en">
-      <body>
-        {children}
-        <noscript><style>{".reveal { opacity: 1 !important; transform: none !important; }"}</style></noscript>
-      </body>
+      <body>{children}</body>
     </html>
   );
 }

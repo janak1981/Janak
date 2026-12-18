@@ -1,5 +1,5 @@
 import { createClient } from "@supabase/supabase-js";
-import { isPortfolioContent, starterContent, type PortfolioContent } from "@/lib/content";
+import { completeContent, isPortfolioContent, starterContent, type CompletePortfolioContent } from "@/lib/content";
 
 const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
 const anonKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
@@ -20,7 +20,7 @@ export const supabase =
       })
     : null;
 
-export async function getPortfolioContent(): Promise<PortfolioContent> {
+export async function getPortfolioContent(): Promise<CompletePortfolioContent> {
   if (!supabase) {
     console.warn("Supabase server/read configuration is missing; using starter content");
     return starterContent;
@@ -39,7 +39,7 @@ export async function getPortfolioContent(): Promise<PortfolioContent> {
     }
 
     if (data?.data && isPortfolioContent(data.data)) {
-      return data.data;
+      return completeContent(data.data);
     }
 
     if (data?.data) {
