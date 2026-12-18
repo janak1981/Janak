@@ -28,21 +28,80 @@ export type PortfolioSettings = {
   social: { label: string; href: string }[];
 };
 
+export type StatementNote = { phrase: string; text: string };
+
+export type PortfolioHome = {
+  headline: string;
+  tagline: string;
+  portraitUrl: string;
+  /** Phrases in [square brackets] become selectable and open their note. */
+  statement: string;
+  notes: StatementNote[];
+  researchHeading: string;
+  researchText: string;
+  /** Comma-separated. */
+  researchThemes: string;
+  experienceHeading: string;
+  aboutHeading: string;
+  contactHeading: string;
+};
+
 export type PortfolioContent = {
   settings: PortfolioSettings;
   pages: PortfolioPage[];
+  home?: PortfolioHome;
 };
 
-export const starterContent: PortfolioContent = {
+export type CompletePortfolioContent = PortfolioContent & { home: PortfolioHome };
+
+const starterHome: PortfolioHome = {
+  headline: "Ideas deserve room to grow.",
+  tagline: "Educator, researcher and writer in Surkhet, Karnali, Nepal.",
+  portraitUrl: "",
+  statement:
+    "My work crosses [English literature], [STEAM education] and theology. I train [schoolteachers] and [church leaders], and I study how [Nepali churches] interpret the Bible.",
+  notes: [
+    {
+      phrase: "English literature",
+      text: "I studied it at Tribhuvan University (BA) and Kathmandu University (MA). I’m interested in how literature and interpretation shape people’s worldviews and influence communities.",
+    },
+    {
+      phrase: "STEAM education",
+      text: "My M.Ed. is from Kathmandu University. It feeds my interest in competency-based education, where learners apply what they know.",
+    },
+    {
+      phrase: "schoolteachers",
+      text: "I enjoy training schoolteachers. Meaningful education can equip people to think critically, engage with their contexts and contribute to society.",
+    },
+    {
+      phrase: "church leaders",
+      text: "I have a leadership role in theological education with Veritas Nepal. I studied Mission Studies at Union Biblical Seminary in Pune, India, and I mentor leaders in other organizations.",
+    },
+    {
+      phrase: "Nepali churches",
+      text: "My PhD research at Mid-West University looks at the cultural, linguistic, social and theological contexts that shape how churches understand biblical literature.",
+    },
+  ],
+  researchHeading: "What makes biblical literature hard to interpret in Nepali churches?",
+  researchText:
+    "This is the question behind my PhD at Mid-West University, Nepal. I look at the hermeneutical challenges churches face in understanding biblical literature, and at the contexts that shape how it is read and applied in church life.",
+  researchThemes: "Cultural, Linguistic, Social, Theological",
+  experienceHeading: "Experience in Nepal and India",
+  aboutHeading: "Teaching should leave people able to do something",
+  contactHeading: "Let’s start a conversation",
+};
+
+export const starterContent: CompletePortfolioContent = {
+  home: starterHome,
   settings: {
-    name: "Janak",
+    name: "Janak BC",
     role: "Educator · Researcher · Writer",
-    location: "Kathmandu, Nepal",
-    email: "hello@janak.example",
+    location: "Birendranagar-10, Surkhet, Karnali",
+    email: "janakbc@gmail.com",
     introduction:
-      "I’m interested in the ideas, people, and places that help us understand the world a little better.",
+      "Janak BC is an educator, theological educator, researcher, and organizational leader whose work spans English literature, STEAM education, theological studies, mission, and community development.",
     about:
-      "This is a space for teaching, research, reading, and the work that connects them. I believe good scholarship should stay curious, generous, and in conversation with the world beyond the page.",
+      "Janak BC is passionate about education that equips people with practical skills, critical thinking, and the ability to apply knowledge meaningfully in their contexts.",
     initials: "J",
     availability: "Open to thoughtful conversations",
     social: [],
@@ -58,10 +117,27 @@ export const starterContent: PortfolioContent = {
       kind: "timeline",
       entries: [
         {
-          title: "Academic & professional experience",
-          meta: "Roles and institutions can be added from the admin dashboard",
-          description:
-            "Use the portfolio editor to add positions, dates, and a short note about each role.",
+          title: "Veritas Nepal",
+          meta: "Nepal, now",
+          description: "Leadership role in theological education, developing learning opportunities in Nepal.",
+          href: "",
+        },
+        {
+          title: "Friends Nepal",
+          meta: "Nepal",
+          description: "Community Health Evangelism programme, using community-based approaches to holistic development.",
+          href: "",
+        },
+        {
+          title: "International Nepal Fellowship",
+          meta: "India, 2012–2016",
+          description: "Work among Nepali migrant communities in India.",
+          href: "",
+        },
+        {
+          title: "Literacy International",
+          meta: "Odisha, India",
+          description: "Kui-language typing for a literacy primer.",
           href: "",
         },
       ],
@@ -74,15 +150,7 @@ export const starterContent: PortfolioContent = {
       eyebrow: "The ideas",
       description: "Research, publications, essays, and notes worth sharing.",
       kind: "cards",
-      entries: [
-        {
-          title: "Research and publications",
-          meta: "A growing collection",
-          description:
-            "Add articles, working papers, conference contributions, or essays here.",
-          href: "",
-        },
-      ],
+      entries: [],
     },
     {
       id: "books",
@@ -92,15 +160,7 @@ export const starterContent: PortfolioContent = {
       eyebrow: "The reading",
       description: "Books that have stayed with me, and what they made me think.",
       kind: "cards",
-      entries: [
-        {
-          title: "A reader’s notebook",
-          meta: "Books, authors, and annotations",
-          description:
-            "Share a recommendation, a reading list, or a few words about a book.",
-          href: "",
-        },
-      ],
+      entries: [],
     },
     {
       id: "media",
@@ -110,15 +170,7 @@ export const starterContent: PortfolioContent = {
       eyebrow: "The conversation",
       description: "Interviews, talks, lectures, and other public conversations.",
       kind: "links",
-      entries: [
-        {
-          title: "Talks and conversations",
-          meta: "Audio · Video · Press",
-          description:
-            "Add a link to a lecture, interview, podcast, or media appearance.",
-          href: "",
-        },
-      ],
+      entries: [],
     },
     {
       id: "cv",
@@ -126,21 +178,69 @@ export const starterContent: PortfolioContent = {
       title: "Curriculum vitae",
       navLabel: "CV",
       eyebrow: "The details",
-      description:
-        "Education, appointments, research interests, and selected work.",
+      description: "Education, appointments, research interests, and selected work.",
       kind: "timeline",
       entries: [
         {
-          title: "Curriculum vitae",
-          meta: "Updated from the admin dashboard",
-          description:
-            "Add education, appointments, awards, and selected publications—or link to a downloadable CV.",
+          title: "PhD",
+          meta: "In progress",
+          description: "Mid-West University, Nepal. Research on the hermeneutical challenges facing Nepali churches.",
           href: "",
         },
+        { title: "Mission Studies", meta: "Pune, India", description: "Union Biblical Seminary", href: "" },
+        { title: "M.Ed. in STEAM Education", meta: "Nepal", description: "Kathmandu University", href: "" },
+        { title: "MA in English Literature", meta: "Nepal", description: "Kathmandu University", href: "" },
+        { title: "BA in English Literature", meta: "Nepal", description: "Tribhuvan University", href: "" },
       ],
     },
   ],
 };
+
+// Instructions that earlier versions saved as if they were real entries.
+// They were written for the site owner and must never be shown to visitors.
+const placeholderDescriptions = new Set([
+  "Use the portfolio editor to add positions, dates, and a short note about each role.",
+  "Add articles, working papers, conference contributions, or essays here.",
+  "Share a recommendation, a reading list, or a few words about a book.",
+  "Add a link to a lecture, interview, podcast, or media appearance.",
+  "Add education, appointments, awards, and selected publications—or link to a downloadable CV.",
+]);
+
+function completeHome(home: unknown): PortfolioHome {
+  if (!home || typeof home !== "object") return starterHome;
+  const saved = home as Partial<PortfolioHome>;
+  const text = (key: Exclude<keyof PortfolioHome, "notes">) =>
+    typeof saved[key] === "string" ? saved[key] : starterHome[key];
+  return {
+    headline: text("headline"),
+    tagline: text("tagline"),
+    portraitUrl: text("portraitUrl"),
+    statement: text("statement"),
+    notes: Array.isArray(saved.notes)
+      ? saved.notes.filter((note) => typeof note?.phrase === "string" && typeof note?.text === "string")
+      : starterHome.notes,
+    researchHeading: text("researchHeading"),
+    researchText: text("researchText"),
+    researchThemes: text("researchThemes"),
+    experienceHeading: text("experienceHeading"),
+    aboutHeading: text("aboutHeading"),
+    contactHeading: text("contactHeading"),
+  };
+}
+
+/** Fills in anything saved content predates, and drops leftover placeholders. */
+export function completeContent(content: PortfolioContent): CompletePortfolioContent {
+  return {
+    ...content,
+    home: completeHome(content.home),
+    pages: content.pages.map((page) => {
+      const entries = page.entries.filter((entry) => !placeholderDescriptions.has(entry.description));
+      if (entries.length === page.entries.length) return page;
+      const starter = starterContent.pages.find((item) => item.id === page.id);
+      return { ...page, entries: entries.length ? entries : starter?.entries ?? [] };
+    }),
+  };
+}
 
 export function isPortfolioContent(value: unknown): value is PortfolioContent {
   if (!value || typeof value !== "object") return false;

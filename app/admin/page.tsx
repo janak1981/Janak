@@ -1,24 +1,28 @@
+import type { Metadata } from "next";
+import { connection } from "next/server";
+import { isPasswordConfigured, isSignedIn, MIN_PASSWORD_LENGTH } from "@/lib/session";
+import { isStorageConfigured, readContent } from "@/lib/storage";
 import { AdminApp } from "./admin-app";
-import { getAdminAccess } from "@/lib/supabase-server";
+import { AdminLogin } from "./admin-login";
 
-export const metadata = { title: "Portfolio admin" };
+export const metadata: Metadata = { title: "Site admin", robots: { index: false, follow: false } };
 
 export default async function AdminPage() {
-  const access = await getAdminAccess();
-
-  if (access.status === "unauthorized" || access.status === "error") {
+  await connection();
+  if (!(await isSignedIn())) {
+    return <AdminLogin passwordConfigured={isPasswordConfigured()} minLength={MIN_PASSWORD_LENGTH} />;
+  }
+  let content;
+  try {
+    content = await readContent();
+  } catch (error) {
+    console.error("The admin could not load content:", error);
     return (
-      <main className="setup-screen">
-        <section className="setup-card">
-          <span className="setup-icon"><span aria-hidden="true">!</span></span>
-          <span className="admin-kicker">PRIVATE WORKSPACE</span>
-          <h1>Administrator access required.</h1>
-          <p>This account is not authorized to manage this portfolio. Sign in with the first owner account or return to the setup guide.</p>
-          <a className="setup-guide-link" href="/admin/setup">Open the secure setup guide</a>
-        </section>
+      <main className="simple-screen">
+        <h1>Your content couldn’t be loaded</h1>
+        <p>Nothing has been changed. The editor stays closed until your saved text can be read, so it can’t be overwritten. Reload this page in a minute.</p>
       </main>
     );
   }
-
-  return <AdminApp initialAdminEmail={access.status === "admin" ? access.email : ""} />;
+  return <AdminApp initialContent={content} storageConfigured={isStorageConfigured()} />;
 }
