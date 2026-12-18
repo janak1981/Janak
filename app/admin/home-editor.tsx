@@ -2,6 +2,7 @@
 
 import { FileText } from "lucide-react";
 import type { PortfolioHome } from "@/lib/content";
+import { PortraitField } from "./portrait-field";
 
 type TextField = Exclude<keyof PortfolioHome, "notes">;
 
@@ -47,7 +48,7 @@ export function HomeEditor({
         <div className="form-grid">
           {input("headline", "Headline")}
           {input("tagline", "Short line under the headline")}
-          {input("portraitUrl", "Portrait web address (optional)", "Paste the https:// address of a photo. Leave this empty to show no portrait.")}
+          <PortraitField value={home.portraitUrl} onChange={(portraitUrl) => onChange({ portraitUrl })} />
         </div>
       </div>
       <div className="editor-panel">

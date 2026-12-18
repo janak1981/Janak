@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { getPortfolioContent } from "@/lib/supabase";
+import { getPortfolioContent } from "@/lib/storage";
 import { SiteHeader } from "@/components/site-header";
 import { SiteFooter } from "@/components/site-footer";
 import { EntryList } from "@/components/entry-list";

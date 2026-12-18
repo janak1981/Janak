@@ -2,7 +2,6 @@
 
 import { useEffect, useState } from "react";
 import { HomeEditor } from "./home-editor";
-import { PasswordPanel } from "./password-panel";
 import Link from "next/link";
 import {
   ArrowLeft,
@@ -10,53 +9,37 @@ import {
   ArrowUpRight,
   BookOpen,
   Check,
-  ChevronDown,
   CircleHelp,
   FilePlus2,
   FileText,
   LayoutDashboard,
-  LoaderCircle,
   LogOut,
-  LockKeyhole,
-  MoveRight,
   Plus,
   Search,
   Save,
-  ShieldCheck,
-  Settings,
   Trash2,
   UserRound,
 } from "lucide-react";
 import {
-  completeContent,
-  isPortfolioContent,
   normalizeSlug,
-  starterContent,
   type CompletePortfolioContent,
   type PortfolioContent,
   type PortfolioEntry,
   type PortfolioHome,
   type PortfolioPage,
 } from "@/lib/content";
-import { hasSupabaseConfig } from "@/lib/supabase";
-import { supabaseBrowser } from "@/lib/supabase-browser";
 
 type Section = "overview" | "pages" | "profile";
-const localPreviewStorageKey = "janak-portfolio-local-preview";
 
-export function AdminApp({ initialAdminEmail = "" }: { initialAdminEmail?: string }) {
-  const [authenticated, setAuthenticated] = useState(Boolean(initialAdminEmail));
-  const [previewMode, setPreviewMode] = useState(false);
-  const [email, setEmail] = useState(initialAdminEmail);
-  const [password, setPassword] = useState("");
-  const [confirmPassword, setConfirmPassword] = useState("");
-  const [setupCode, setSetupCode] = useState("");
-  const [registrationAvailable, setRegistrationAvailable] = useState(false);
-  const [registrationMode, setRegistrationMode] = useState(false);
-  const [resetSent, setResetSent] = useState(false);
-  const [content, setContent] = useState<CompletePortfolioContent>(starterContent);
-  const [contentLoaded, setContentLoaded] = useState(false);
-  const [recovering, setRecovering] = useState(false);
+export function AdminApp({
+  initialContent,
+  storageConfigured,
+}: {
+  initialContent: CompletePortfolioContent;
+  storageConfigured: boolean;
+}) {
+  const [content, setContent] = useState(initialContent);
+  const [savedContent, setSavedContent] = useState(initialContent);
   const [section, setSection] = useState<Section>("overview");
   const [selectedPageId, setSelectedPageId] = useState<string | null>(null);
   const [searchOpen, setSearchOpen] = useState(false);
@@ -64,34 +47,7 @@ export function AdminApp({ initialAdminEmail = "" }: { initialAdminEmail?: strin
   const [notice, setNotice] = useState("");
   const [errorMessage, setErrorMessage] = useState("");
   const [busy, setBusy] = useState(false);
-  const [ready, setReady] = useState(!hasSupabaseConfig);
-
-  async function verifyAdminSession(userId: string, userEmail: string) {
-    if (!supabaseBrowser) return;
-    const { data, error } = await supabaseBrowser
-      .from("portfolio_admins")
-      .select("user_id")
-      .eq("user_id", userId)
-      .maybeSingle();
-
-    if (error) {
-      setAuthenticated(false);
-      setErrorMessage("Unable to verify administrator access. Confirm the Supabase schema is installed, then try again.");
-      setReady(true);
-      return;
-    }
-    if (!data) {
-      setAuthenticated(false);
-      setErrorMessage("This account is not authorized to manage the portfolio.");
-      setReady(true);
-      return;
-    }
-
-    setEmail(userEmail);
-    setAuthenticated(true);
-    setErrorMessage("");
-    setReady(true);
-  }
+  const unsaved = content !== savedContent;
 
   useEffect(() => {
     function handleShortcut(event: KeyboardEvent) {
@@ -106,231 +62,52 @@ export function AdminApp({ initialAdminEmail = "" }: { initialAdminEmail?: strin
   }, []);
 
   useEffect(() => {
-    if (!supabaseBrowser) return;
-    let active = true;
-    void supabaseBrowser.auth.getSession().then(({ data, error }) => {
-      if (!active) return;
-      if (error) {
-        setErrorMessage("Unable to check your sign-in session. Please reload and try again.");
-        setReady(true);
-        return;
-      }
-      if (data.session) {
-        void verifyAdminSession(data.session.user.id, data.session.user.email ?? "");
-      } else {
-        setAuthenticated(false);
-        setReady(true);
-      }
-    });
-    const { data } = supabaseBrowser.auth.onAuthStateChange((event, session) => {
-      if (event === "PASSWORD_RECOVERY") setRecovering(true);
-      if (!session) {
-        setAuthenticated(false);
-        setReady(true);
-        return;
-      }
-      window.setTimeout(() => {
-        if (active) void verifyAdminSession(session.user.id, session.user.email ?? "");
-      }, 0);
-    });
-    return () => {
-      active = false;
-      data.subscription.unsubscribe();
-    };
-  }, []);
-
-  useEffect(() => {
-    if (!supabaseBrowser || authenticated) return;
-    let active = true;
-    void fetch("/api/admin/register", { cache: "no-store" })
-      .then(async (response) => {
-        if (!response.ok) throw new Error("Unable to check administrator registration.");
-        return response.json() as Promise<{ available: boolean }>;
-      })
-      .then(({ available }) => {
-        if (active) setRegistrationAvailable(available);
-      })
-      .catch(() => {
-        if (active) {
-          setRegistrationAvailable(false);
-          setErrorMessage("Unable to check admin registration. Verify the Supabase server settings and reload.");
-        }
-      });
-    return () => { active = false; };
-  }, [authenticated]);
-
-  useEffect(() => {
-    if (!authenticated || !supabaseBrowser) return;
-    let active = true;
-    void supabaseBrowser
-      .from("portfolio_content")
-      .select("data")
-      .eq("id", "primary")
-      .maybeSingle()
-      .then(({ data, error }) => {
-        if (!active) return;
-        if (error) {
-          setErrorMessage(`Your saved content could not be loaded. Reload this page before editing. (${error.message})`);
-          return;
-        }
-        if (data?.data && !isPortfolioContent(data.data)) {
-          setErrorMessage("Your saved content is in a format this editor can’t read, so saving is turned off to protect it.");
-          return;
-        }
-        if (data?.data) setContent(completeContent(data.data));
-        else setErrorMessage("Nothing has been published yet. Save your changes to publish this starting content.");
-        setContentLoaded(true);
-      });
-    return () => { active = false; };
-  }, [authenticated]);
-
-  async function signIn(event: React.FormEvent<HTMLFormElement>) {
-    event.preventDefault();
-    if (!supabaseBrowser) return;
-    setBusy(true);
-    setErrorMessage("");
-    try {
-      const { data, error } = await supabaseBrowser.auth.signInWithPassword({ email, password });
-      if (error) setErrorMessage(error.message);
-      else await verifyAdminSession(data.user.id, data.user.email ?? email);
-    } catch (error) {
-      console.error("Unable to reach the admin sign-in service:", error);
-      setErrorMessage("Unable to reach the sign-in service. Please try again.");
-    }
-    setBusy(false);
-  }
-
-  async function sendPasswordReset() {
-    if (!supabaseBrowser || !email) {
-      setErrorMessage("Enter your account email first.");
-      return;
-    }
-    setBusy(true);
-    setErrorMessage("");
-    try {
-      const { error } = await supabaseBrowser.auth.resetPasswordForEmail(email, {
-        redirectTo: `${window.location.origin}/admin`,
-      });
-      if (error) setErrorMessage(error.message);
-      else setResetSent(true);
-    } catch (error) {
-      console.error("Unable to request an admin password reset:", error);
-      setErrorMessage("Unable to reach the password reset service. Please try again.");
-    }
-    setBusy(false);
-  }
-
-  async function registerAdmin(event: React.FormEvent<HTMLFormElement>) {
-    event.preventDefault();
-    if (password !== confirmPassword) {
-      setErrorMessage("Your passwords don’t match.");
-      return;
-    }
-    setBusy(true);
-    setErrorMessage("");
-    try {
-      const response = await fetch("/api/admin/register", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ email, password, setupCode }),
-      });
-      const result = await response.json() as { error?: string };
-      if (!response.ok) {
-        setErrorMessage(result.error || "Unable to create the administrator account.");
-        setBusy(false);
-        return;
-      }
-
-      if (!supabaseBrowser) {
-        setErrorMessage("The administrator account was created, but sign-in is not configured.");
-        setBusy(false);
-        return;
-      }
-      const { data, error } = await supabaseBrowser.auth.signInWithPassword({ email, password });
-      setRegistrationAvailable(false);
-      setRegistrationMode(false);
-      setPassword("");
-      setConfirmPassword("");
-      setSetupCode("");
-      if (error) {
-        setErrorMessage(`Your account was created. Please sign in with your new password: ${error.message}`);
-      } else await verifyAdminSession(data.user.id, data.user.email ?? email);
-    } catch {
-      setErrorMessage("Unable to reach the registration service. Please try again.");
-    }
-    setBusy(false);
-  }
+    if (!unsaved) return;
+    const warn = (event: BeforeUnloadEvent) => event.preventDefault();
+    window.addEventListener("beforeunload", warn);
+    return () => window.removeEventListener("beforeunload", warn);
+  }, [unsaved]);
 
   async function signOut() {
-    if (!supabaseBrowser) {
-      setAuthenticated(false);
-      setPreviewMode(false);
-      setNotice("");
-      return;
+    try {
+      const response = await fetch("/api/admin/session", { method: "DELETE" });
+      if (!response.ok) throw new Error("Sign-out failed.");
+      window.location.assign("/admin");
+    } catch {
+      setErrorMessage("Sign-out didn’t work. Check your connection and try again.");
     }
-    const { error } = await supabaseBrowser.auth.signOut();
-    if (error) setErrorMessage(error.message);
-    else setNotice("You’re signed out.");
   }
 
   async function saveContent(next: CompletePortfolioContent) {
-    if (supabaseBrowser && !contentLoaded) {
-      setErrorMessage("Your saved content hasn’t loaded, so nothing was saved. Reload this page and try again.");
-      return;
-    }
     const slugs = next.pages.map((page) => page.slug);
-    if (slugs.some((slug) => !slug || slug === "admin")) {
-      setErrorMessage("Each page needs a URL slug, and “admin” is reserved.");
+    if (slugs.some((slug) => !slug || slug === "admin" || slug === "api")) {
+      setErrorMessage("Each page needs an address, and “admin” and “api” are reserved.");
       return;
     }
     if (new Set(slugs).size !== slugs.length) {
-      setErrorMessage("Each page must have a unique URL slug.");
+      setErrorMessage("Two pages have the same address. Give each page its own.");
       return;
     }
-
-    if (!supabaseBrowser && previewMode) {
-      try {
-        window.localStorage.setItem(localPreviewStorageKey, JSON.stringify(next));
-        setContent(next);
-        setNotice("Saved in this browser only — not published.");
-      } catch (error) {
-        console.error("Unable to save the local portfolio preview:", error);
-        setErrorMessage("Couldn’t save the local preview. Check your browser storage and try again.");
-      }
-      return;
-    }
-    if (!supabaseBrowser) return;
     setBusy(true);
     setErrorMessage("");
-    const { error } = await supabaseBrowser
-      .from("portfolio_content")
-      .upsert({ id: "primary", data: next }, { onConflict: "id" });
-    if (error) {
-      setErrorMessage(error.message);
-    } else {
-      setContent(next);
-      setNotice("Changes saved and published.");
-      window.setTimeout(() => setNotice(""), 4000);
+    setNotice("");
+    try {
+      const response = await fetch("/api/admin/content", {
+        method: "PUT",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(next),
+      });
+      if (response.ok) {
+        setSavedContent(next);
+        setNotice("Changes saved and published.");
+        window.setTimeout(() => setNotice(""), 4000);
+      } else {
+        setErrorMessage(((await response.json()) as { error: string }).error);
+      }
+    } catch {
+      setErrorMessage("The site didn’t answer, so nothing was saved. Check your connection and try again.");
     }
     setBusy(false);
-  }
-
-  function startLocalPreview() {
-    let storageWarning = "";
-    try {
-      const savedContent = window.localStorage.getItem(localPreviewStorageKey);
-      if (savedContent) {
-        const parsed: unknown = JSON.parse(savedContent);
-        setContent(isPortfolioContent(parsed) ? completeContent(parsed) : starterContent);
-      }
-    } catch (error) {
-      console.error("Unable to restore the local portfolio preview:", error);
-      storageWarning = "Couldn’t restore your saved preview. Starting with sample content.";
-      setContent(starterContent);
-    }
-    setErrorMessage(storageWarning);
-    setPreviewMode(true);
-    setAuthenticated(true);
   }
 
   function updateSettings(field: keyof PortfolioContent["settings"], value: string) {
@@ -440,95 +217,6 @@ export function AdminApp({ initialAdminEmail = "" }: { initialAdminEmail?: strin
     updatePage(pageId, { entries: page.entries.filter((_entry, itemIndex) => itemIndex !== index) });
   }
 
-  if (!ready) {
-    return <div className="admin-loading"><LoaderCircle className="spin" size={20} /> Loading admin…</div>;
-  }
-
-  if (!hasSupabaseConfig && !previewMode) {
-    return (
-      <main className="setup-screen">
-        <Link href="/" className="setup-back"><ArrowLeft size={15} /> Return to portfolio</Link>
-        <div className="setup-card">
-          <span className="setup-icon"><Settings size={21} /></span>
-          <span className="admin-kicker">ONE LAST CONNECTION</span>
-          <h1>Connect your portfolio.</h1>
-          <p>The site is ready. Add your Supabase project keys to Vercel to turn on secure sign-in and live content editing.</p>
-          <Link href="/admin/setup" className="setup-guide-link">Open the guided setup <ArrowUpRight size={15} /></Link>
-          <ol>
-            <li>Create a Supabase project and run <code>supabase/schema.sql</code>.</li>
-            <li>Set the two <code>NEXT_PUBLIC_SUPABASE_…</code> keys, <code>SUPABASE_SECRET_KEY</code>, and a one-time <code>PORTFOLIO_ADMIN_SETUP_CODE</code> in Vercel.</li>
-            <li>Redeploy, visit <code>/admin</code>, and choose <strong>Create first admin account</strong>.</li>
-            <li>After registration, remove the two server-only setup keys from Vercel.</li>
-          </ol>
-          <span className="setup-safe"><Check size={15} /> Admin changes are protected by Supabase row-level security.</span>
-          {process.env.NODE_ENV === "development" && (
-            <div className="local-preview-setup">
-              <span><strong>Explore the CMS</strong><small>Try the content editor with sample data saved only in this browser.</small></span>
-              <button className="button button-dark" onClick={startLocalPreview}>Preview admin <ArrowUpRight size={15} /></button>
-              <small className="preview-disclaimer">Demo only. No login, remote connection, or publishing.</small>
-            </div>
-          )}
-        </div>
-      </main>
-    );
-  }
-
-  if (!authenticated) {
-    return (
-      <main className="admin-login">
-        <section className="login-story">
-          <Link className="login-brand" href="/">
-            <span className="login-brand-mark">J</span>
-            <span>Janak<small>ACADEMIC PORTFOLIO</small></span>
-          </Link>
-          <div className="login-story-copy">
-            <span className="login-overline">JANAK / PRIVATE OFFICE</span>
-            <span className="login-watermark" aria-hidden="true">J</span>
-            <h1>Every idea,<br />in its right place.</h1>
-            <p>One calm workspace for research, teaching, publications, and the details that bring them together.</p>
-          </div>
-          <div className="login-story-footer"><span>CONTENT STUDIO</span><span><i /> OWNER ACCESS ONLY</span></div>
-        </section>
-        <section className="login-stage">
-          <div className="login-card">
-            <div className="login-card-top"><span>PRIVATE WORKSPACE</span><span><ShieldCheck size={14} /> SECURE LOGIN</span></div>
-            <div className="login-monogram">J</div>
-            <h2>{registrationMode ? "Set up your account." : <>One secure sign-in.<br /><em>Your work, in order.</em></>}</h2>
-            <p className="login-description">{registrationMode ? "Create the owner account to manage Janak’s academic portfolio." : "Sign in to edit pages, update your profile, and publish new work."}</p>
-            <form onSubmit={registrationMode ? registerAdmin : signIn}>
-              <label htmlFor="admin-email">Email address</label>
-              <input id="admin-email" type="email" autoComplete="username" placeholder="you@example.com" required value={email} onChange={(event) => { setEmail(event.target.value); setResetSent(false); }} />
-              {registrationMode && (
-                <>
-                  <label htmlFor="admin-setup-code">One-time setup code</label>
-                  <input id="admin-setup-code" type="password" autoComplete="off" placeholder="Enter your private setup code" required value={setupCode} onChange={(event) => setSetupCode(event.target.value)} />
-                </>
-              )}
-              <div className="login-password-label"><label htmlFor="admin-password">Password</label>{!registrationMode && <button type="button" onClick={() => void sendPasswordReset()} disabled={busy}>Forgot password?</button>}</div>
-              <input id="admin-password" type="password" autoComplete={registrationMode ? "new-password" : "current-password"} minLength={registrationMode ? 12 : undefined} placeholder={registrationMode ? "At least 12 characters" : "Enter your password"} required value={password} onChange={(event) => setPassword(event.target.value)} />
-              {registrationMode && (
-                <>
-                  <label htmlFor="admin-confirm-password">Confirm password</label>
-                  <input id="admin-confirm-password" type="password" autoComplete="new-password" minLength={12} placeholder="Enter your password again" required value={confirmPassword} onChange={(event) => setConfirmPassword(event.target.value)} />
-                </>
-              )}
-              {errorMessage && <div className="admin-error" role="alert">{errorMessage}</div>}
-              {resetSent && <div className="login-success" role="status"><Check size={15} /> Password reset instructions were sent to your email.</div>}
-              <button className="button button-dark login-submit" disabled={busy}>{busy ? <LoaderCircle className="spin" size={16} /> : registrationMode ? "Create owner account" : "Sign in to your studio"} {busy ? null : <MoveRight size={16} />}</button>
-            </form>
-            {registrationAvailable && (
-              <button className="registration-toggle" onClick={() => { setRegistrationMode(!registrationMode); setErrorMessage(""); setResetSent(false); }}>
-                {registrationMode ? "Already set up? Sign in" : "First time here? Create first admin account"}
-              </button>
-            )}
-            <div className="login-security"><LockKeyhole size={15} /><span><strong>Owner-only editing.</strong> Page changes and site settings are protected. Public visitors cannot enter the CMS.</span></div>
-            <div className="login-card-footer"><Link href="/"><ArrowLeft size={13} /> View public portfolio</Link><span>{registrationMode ? "FIRST OWNER SETUP" : "ONE OWNER LOGIN"}</span></div>
-          </div>
-        </section>
-      </main>
-    );
-  }
-
   const activePage = content.pages.find((page) => page.id === selectedPageId);
 
   return (
@@ -563,8 +251,7 @@ export function AdminApp({ initialAdminEmail = "" }: { initialAdminEmail?: strin
         </nav>
         <div className="sidebar-bottom">
           <Link className="sidebar-preview" href="/" target="_blank">View website <ArrowUpRight size={14} /></Link>
-          <button className="sidebar-item signout" onClick={signOut}><LogOut size={16} /> {previewMode ? "Exit preview" : "Sign out"}</button>
-          <span className="sidebar-user"><span className="user-avatar">{previewMode ? "P" : email.charAt(0).toUpperCase()}</span><span>{previewMode ? "Local preview" : email}<small>{previewMode ? "DEMO ONLY" : "ADMINISTRATOR"}</small></span><ChevronDown size={14} /></span>
+          <button className="sidebar-item signout" onClick={signOut}><LogOut size={16} /> Sign out</button>
         </div>
       </aside>
 
@@ -574,18 +261,18 @@ export function AdminApp({ initialAdminEmail = "" }: { initialAdminEmail?: strin
           <button className="studio-search-trigger" onClick={() => { setSearchQuery(""); setSearchOpen(true); }} aria-label="Search portfolio content">
             <Search size={14} /><span>Search</span><kbd>⌘K</kbd>
           </button>
-          <span className={`studio-status ${previewMode ? "preview" : ""}`}><i />{previewMode ? "Local preview" : "CMS connected"}</span>
+          <span className={`studio-status ${unsaved ? "preview" : ""}`}><i />{unsaved ? "Unsaved changes" : "All changes saved"}</span>
           {notice && <span className="save-notice"><Check size={14} /> {notice}</span>}
           <Link href="/" target="_blank" className="topbar-link">View website <ArrowUpRight size={14} /></Link>
         </header>
         <div className="admin-content">
-          {previewMode && <div className="preview-banner"><CircleHelp size={16} /><span><strong>Local preview mode</strong> Edits are saved only in this browser. They are not published to Janak’s live site.</span><button onClick={signOut}>Exit preview</button></div>}
+          {!storageConfigured && (
+            <div className="preview-banner"><CircleHelp size={16} /><span><strong>Connect storage to save.</strong> In Vercel, open this project, then Storage. Create a Blob store, choose Private, connect it to this project, and redeploy.</span></div>
+          )}
           {errorMessage && <div className="admin-error banner">{errorMessage}</div>}
-          {recovering && <PasswordPanel onDone={() => setRecovering(false)} />}
           {section === "overview" && (
             <Overview
               content={content}
-              previewMode={previewMode}
               onPages={() => { setSection("pages"); setSelectedPageId(null); }}
               onProfile={() => { setSection("profile"); setSelectedPageId(null); }}
               onAddPage={addPage}
@@ -594,7 +281,7 @@ export function AdminApp({ initialAdminEmail = "" }: { initialAdminEmail?: strin
           )}
           {section === "profile" && (
             <section className="editor-view">
-              <div className="editor-title"><div><h1>Home page</h1><p>Everything on your home page, in the order visitors see it. Press Save changes to publish.</p></div><button className="button button-dark" onClick={() => void saveContent(content)} disabled={busy}><Save size={15} /> Save changes</button></div>
+              <div className="editor-title"><div><h1>Home page</h1><p>Everything on your home page, in the order visitors see it. Press Save changes to publish.</p></div><button className="button button-dark" onClick={() => void saveContent(content)} disabled={busy || !storageConfigured}><Save size={15} /> Save changes</button></div>
               <HomeEditor home={content.home} onChange={updateHome} />
               <div className="editor-panel">
                 <div className="panel-heading"><UserRound size={17} /><div><strong>Your details</strong><span>Name, biography, and contact details.</span></div></div>
@@ -618,7 +305,6 @@ export function AdminApp({ initialAdminEmail = "" }: { initialAdminEmail?: strin
                   {content.settings.social.length === 0 && <p className="social-empty">No social links yet. Add any profiles you’d like visitors to find.</p>}
                 </div>
               </div>
-              {supabaseBrowser && <PasswordPanel />}
             </section>
           )}
           {section === "pages" && !activePage && (
@@ -640,7 +326,7 @@ export function AdminApp({ initialAdminEmail = "" }: { initialAdminEmail?: strin
           {section === "pages" && activePage && (
             <section className="editor-view">
               <button className="back-to-pages" onClick={() => setSelectedPageId(null)}><ArrowLeft size={14} /> All pages</button>
-              <div className="editor-title"><div><span className="admin-kicker">EDIT PAGE</span><h1>{activePage.title}</h1><p>{previewMode ? "Preview edits stay in this browser and are not published." : "Changes appear on your public site when saved."}</p></div><button className="button button-dark" onClick={() => void saveContent(content)} disabled={busy}><Save size={15} /> Save changes</button></div>
+              <div className="editor-title"><div><span className="admin-kicker">EDIT PAGE</span><h1>{activePage.title}</h1><p>Changes appear on your site when you save.</p></div><button className="button button-dark" onClick={() => void saveContent(content)} disabled={busy || !storageConfigured}><Save size={15} /> Save changes</button></div>
               <div className="editor-panel">
                 <div className="panel-heading"><FileText size={17} /><div><strong>Page details</strong><span>Title, link, and introduction.</span></div></div>
                 <div className="form-grid">
@@ -784,14 +470,12 @@ function CommandPalette({
 
 function Overview({
   content,
-  previewMode,
   onPages,
   onProfile,
   onAddPage,
   onSelectPage,
 }: {
   content: PortfolioContent;
-  previewMode: boolean;
   onPages: () => void;
   onProfile: () => void;
   onAddPage: () => void;
@@ -809,12 +493,6 @@ function Overview({
           <button className="button button-dark" onClick={onAddPage}><Plus size={15} /> Create page</button>
           <Link href="/" target="_blank" className="button button-light">View website <ArrowUpRight size={15} /></Link>
         </div>
-      </div>
-
-      <div className={`studio-live-card ${previewMode ? "is-preview" : ""}`}>
-        <span className="studio-live-indicator"><i /></span>
-        <div><strong>{previewMode ? "Local preview mode" : "Your CMS is connected"}</strong><span>{previewMode ? "Edits are saved in this browser only and are not published." : "Your saved portfolio changes are published to the website."}</span></div>
-        <span className="studio-live-label">{previewMode ? "PREVIEW" : "READY"}</span>
       </div>
 
       <div className="studio-stats">
