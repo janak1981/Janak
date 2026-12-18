@@ -1,6 +1,18 @@
 import type { Metadata } from "next";
 import "@fontsource-variable/anek-latin";
-import "@fontsource/martel/latin-400.css";
+import "@fontsource/martel/400.css";
+import "@fontsource/martel/600.css";
+import "@fontsource/martel/700.css";
+import "@fontsource/mukta/400.css";
+import "@fontsource/mukta/500.css";
+import "@fontsource/mukta/600.css";
+import "@fontsource/mukta/700.css";
+import "@fontsource-variable/source-sans-3";
+import "@fontsource-variable/source-sans-3/wght-italic.css";
+import "@fontsource-variable/lora";
+import "@fontsource-variable/lora/wght-italic.css";
+import "@fontsource-variable/source-serif-4";
+import "@fontsource-variable/source-serif-4/wght-italic.css";
 import "./globals.css";
 import "./site.css";
 
