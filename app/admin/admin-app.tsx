@@ -348,11 +348,12 @@ export function AdminApp({
                   <label>Navigation label<input value={activePage.navLabel} onChange={(event) => updatePage(activePage.id, { navLabel: event.target.value })} /></label>
                   <label>Page address<input value={activePage.slug} onChange={(event) => updatePage(activePage.id, { slug: normalizeSlug(event.target.value) })} /><small className="field-hint">Your page will be at /{activePage.slug || "your-page"}</small></label>
                   <label>Page style<select value={activePage.kind} onChange={(event) => updatePage(activePage.id, { kind: event.target.value as PortfolioPage["kind"] })}><option value="cards">Cards</option><option value="timeline">Timeline</option><option value="prose">Editorial</option><option value="links">Links</option></select></label>
+                  <label>In the site menu<select value={activePage.inMenu ?? activePage.entries.length > 0 ? "yes" : "no"} onChange={(event) => updatePage(activePage.id, { inMenu: event.target.value === "yes" })}><option value="yes">Shown</option><option value="no">Hidden</option></select></label>
                   <label>Short introduction<input value={activePage.description} onChange={(event) => updatePage(activePage.id, { description: event.target.value })} /></label>
                 </div>
               </div>
               <div className="editor-panel entries-panel">
-                <div className="panel-heading"><BookOpen size={17} /><div><strong>Page entries</strong><span>Newest first. An empty page stays out of your site menu until you add an entry.</span></div><button className="small-add" onClick={() => addEntry(activePage.id)}><Plus size={14} /> Add entry</button></div>
+                <div className="panel-heading"><BookOpen size={17} /><div><strong>Page entries</strong><span>{activePage.id === "introduction" ? "This page shows the full biography from Home. Entries added here appear below it." : "Newest first."}</span></div><button className="small-add" onClick={() => addEntry(activePage.id)}><Plus size={14} /> Add entry</button></div>
                 {activePage.entries.map((entry, index) => (
                   <div className="entry-editor" key={`${activePage.id}-${index}`}>
                     <div className="entry-editor-title"><span>ENTRY {String(index + 1).padStart(2, "0")}</span><span className="entry-editor-actions">{index > 0 && <button onClick={() => moveEntryUp(activePage.id, index)} aria-label={`Move ${entry.title || "entry"} up`}><ArrowUp size={16} /></button>}<button onClick={() => removeEntry(activePage.id, index)} aria-label={`Delete ${entry.title || "entry"}`}><Trash2 size={15} /></button></span></div>

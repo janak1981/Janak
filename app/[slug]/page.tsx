@@ -5,6 +5,7 @@ import { SiteHeader } from "@/components/site-header";
 import { SiteFooter } from "@/components/site-footer";
 import { designStyle } from "@/lib/design";
 import { EntryList } from "@/components/entry-list";
+import { RichText } from "@/components/rich-text";
 import type { PortfolioEntry } from "@/lib/content";
 
 export const dynamic = "force-dynamic";
@@ -38,6 +39,8 @@ export default async function ContentPage({ params }: Props) {
   // The CV also lists the roles kept on the Experience page, so they are
   // only ever typed in once. Roles the CV already covers are skipped.
   const experience = slug === "cv" ? pages.find((item) => item.slug === "experience") : undefined;
+  // The biography is edited with the home page and shown here as well.
+  const biography = page.id === "introduction" ? settings.introduction : "";
   const groups = groupBySection(page.entries);
   const otherRoles = experience?.entries.filter(
     (role) => !page.entries.some((entry) => entry.title.includes(role.title)),
@@ -50,6 +53,7 @@ export default async function ContentPage({ params }: Props) {
       <main className="wrap inner-page">
         <h1>{page.title}</h1>
         <p className="inner-intro">{page.description}</p>
+        {biography && <RichText className="inner-text" text={biography} />}
         {page.entries.length > 0 ? (
           groups.map((group, index) => (
             <section key={index} className={`entries-${page.kind}${group.section ? " inner-section" : ""}`}>
@@ -57,7 +61,7 @@ export default async function ContentPage({ params }: Props) {
               <EntryList entries={group.entries} level={group.section ? 3 : 2} />
             </section>
           ))
-        ) : (
+        ) : !biography && (
           <p>Nothing has been added here yet. Please check back soon.</p>
         )}
         {experience && otherRoles && otherRoles.length > 0 && (

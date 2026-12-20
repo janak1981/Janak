@@ -10,8 +10,7 @@ export function SiteHeader({
   pages: PortfolioPage[];
   currentSlug?: string;
 }) {
-  // A page joins the menu once it has something to read.
-  const visiblePages = pages.filter((page) => page.entries.length > 0);
+  const visiblePages = pages.filter((page) => page.inMenu ?? page.entries.length > 0);
   return (
     <header className="site-header wrap">
       <Link className="site-name" href="/">{settings.name}</Link>

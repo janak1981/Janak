@@ -1,4 +1,5 @@
 import { cvEntries } from "@/lib/cv";
+import { MENU_VERSION, updateMenu } from "@/lib/menu-pages";
 import { completeDesign, defaultDesign, type SiteDesign } from "@/lib/design";
 
 export type PortfolioEntry = {
@@ -18,6 +19,8 @@ export type PortfolioPage = {
   eyebrow: string;
   description: string;
   kind: "timeline" | "cards" | "prose" | "links";
+  /** Whether the site menu lists the page. When unset, it does once the page has an entry. */
+  inMenu?: boolean;
   entries: PortfolioEntry[];
 };
 
@@ -56,6 +59,7 @@ export type PortfolioContent = {
   pages: PortfolioPage[];
   home?: PortfolioHome;
   design?: SiteDesign;
+  menuVersion?: number;
 };
 
 export type CompletePortfolioContent = PortfolioContent & { home: PortfolioHome; design: SiteDesign };
@@ -98,6 +102,7 @@ const starterHome: PortfolioHome = {
 };
 
 export const starterContent: CompletePortfolioContent = {
+  menuVersion: MENU_VERSION,
   home: starterHome,
   design: defaultDesign,
   settings: {
@@ -113,7 +118,7 @@ export const starterContent: CompletePortfolioContent = {
     availability: "Open to thoughtful conversations",
     social: [],
   },
-  pages: [
+  pages: updateMenu([
     {
       id: "experience",
       slug: "experience",
@@ -189,7 +194,7 @@ export const starterContent: CompletePortfolioContent = {
       kind: "timeline",
       entries: cvEntries,
     },
-  ],
+  ]),
 };
 
 // Instructions that earlier versions saved as if they were real entries.
@@ -234,17 +239,19 @@ function isShortCv(entries: PortfolioEntry[]) {
 
 /** Fills in anything saved content predates, and drops leftover placeholders. */
 export function completeContent(content: PortfolioContent): CompletePortfolioContent {
+  const pages = content.pages.map((page) => {
+    if (page.id === "cv" && isShortCv(page.entries)) return { ...page, entries: cvEntries };
+    const entries = page.entries.filter((entry) => !placeholderDescriptions.has(entry.description));
+    if (entries.length === page.entries.length) return page;
+    const starter = starterContent.pages.find((item) => item.id === page.id);
+    return { ...page, entries: entries.length ? entries : starter?.entries ?? [] };
+  });
   return {
     ...content,
+    menuVersion: MENU_VERSION,
     home: completeHome(content.home),
     design: completeDesign(content.design),
-    pages: content.pages.map((page) => {
-      if (page.id === "cv" && isShortCv(page.entries)) return { ...page, entries: cvEntries };
-      const entries = page.entries.filter((entry) => !placeholderDescriptions.has(entry.description));
-      if (entries.length === page.entries.length) return page;
-      const starter = starterContent.pages.find((item) => item.id === page.id);
-      return { ...page, entries: entries.length ? entries : starter?.entries ?? [] };
-    }),
+    pages: content.menuVersion === MENU_VERSION ? pages : updateMenu(pages),
   };
 }
 

@@ -6,8 +6,8 @@ Sign in at `https://janakbahadur.com.np/admin` with the admin password.
 - **Design** sets the fonts, colours, text size, and paragraph style for the whole site.
   Sizes are in points, as in Word: headings 13, text 12. Nothing can be set above 13.
 - Longer text boxes have a formatting toolbar: headings, font, size, colour, bold, lists, links, and alignment.
-- **Pages** edits Experience, Writing, Books, Media, and CV. A page appears in the
-  site menu once it has an entry. Experience entries also appear on the home page,
+- **Pages** edits Introduction, CV, Articles, Literature, Reading, and the others. **In the site menu**
+  shows or hides a page. Introduction shows the full biography from **Home**. Experience entries also appear on the home page,
   and on the CV unless the CV already has that role. On the CV, **Section heading** groups entries.
 - **Save changes** publishes immediately.
 

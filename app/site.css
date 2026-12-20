@@ -78,6 +78,7 @@
 .inner-page h1 { font-size: var(--heading-size, 13pt); line-height: 1.35; }
 .site .inner-intro { max-width: 620px; margin-top: 20px; font-size: var(--text-size, 12pt); }
 .inner-page > p:last-child { margin-top: 40px; }
+.inner-text { max-width: 720px; margin-top: 20px; }
 .inner-section { margin-top: clamp(32px, 4vw, 48px); }
 
 .site-footer { background: var(--marigold); }
