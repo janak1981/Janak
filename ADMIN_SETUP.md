@@ -10,6 +10,7 @@ Sign in at `https://janakbahadur.com.np/admin` with the admin password.
   shows or hides a page. Introduction shows the full biography from **Home**,
   with the portrait set there or, if none is set, `public/janak-bc.jpg`. Experience entries also appear on the home page,
   and on the CV unless the CV already has that role. On the CV, **Section heading** groups entries.
+- The **Thought for the day** on the home page picks itself. The sayings are in `lib/thoughts.ts`.
 - **Save changes** publishes immediately.
 
 ## One-time setup in Vercel

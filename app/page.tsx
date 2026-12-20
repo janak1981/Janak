@@ -6,6 +6,7 @@ import { Statement } from "@/components/statement";
 import { RichText } from "@/components/rich-text";
 import { designStyle } from "@/lib/design";
 import { EntryList } from "@/components/entry-list";
+import { thoughtForTheDay } from "@/lib/thoughts";
 
 export const dynamic = "force-dynamic";
 
@@ -13,12 +14,21 @@ export default async function HomePage() {
   const { settings, pages, home, design } = await getPortfolioContent();
   const cvPage = pages.find((page) => page.slug === "cv" && page.entries.length > 0);
   const experience = pages.find((page) => page.slug === "experience");
+  const thought = thoughtForTheDay();
   const themes = home.researchThemes.split(",").map((theme) => theme.trim()).filter(Boolean);
 
   return (
     <div className="site" style={designStyle(design)}>
-      <SiteHeader settings={settings} pages={pages} />
+      <SiteHeader pages={pages} />
       <main>
+        <section className="thought wrap" aria-labelledby="thought-heading">
+          <h2 id="thought-heading">Thought for the day</h2>
+          <p>{thought.date}</p>
+          <blockquote>“{thought.text}”</blockquote>
+          <p><strong>{thought.author}</strong>, {thought.role}</p>
+          <p>From <cite>{thought.work}</cite></p>
+        </section>
+
         <section className="hero wrap">
           <div className="hero-copy">
             <h1>{home.headline}</h1>

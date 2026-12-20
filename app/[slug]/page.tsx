@@ -49,7 +49,7 @@ export default async function ContentPage({ params }: Props) {
 
   return (
     <div className="site" style={designStyle(design)}>
-      <SiteHeader settings={settings} pages={pages} currentSlug={slug} />
+      <SiteHeader pages={pages} currentSlug={slug} />
       <main className="wrap inner-page">
         <h1>{page.title}</h1>
         <p className="inner-intro">{page.description}</p>

@@ -1,20 +1,18 @@
 import Link from "next/link";
-import type { PortfolioPage, PortfolioSettings } from "@/lib/content";
+import type { PortfolioPage } from "@/lib/content";
 
 export function SiteHeader({
-  settings,
   pages,
   currentSlug,
 }: {
-  settings: PortfolioSettings;
   pages: PortfolioPage[];
   currentSlug?: string;
 }) {
   const visiblePages = pages.filter((page) => page.inMenu ?? page.entries.length > 0);
   return (
     <header className="site-header wrap">
-      <Link className="site-name" href="/">{settings.name}</Link>
       <nav aria-label="Main navigation">
+        <Link href="/" aria-current={currentSlug ? undefined : "page"}>Home</Link>
         {visiblePages.map((page) => (
           <Link key={page.id} href={`/${page.slug}`} aria-current={page.slug === currentSlug ? "page" : undefined}>
             {page.navLabel}
