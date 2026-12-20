@@ -18,7 +18,7 @@ export const palettes = {
   charcoal: { label: "Charcoal and sky", main: "#333a40", ink: "#16191c", pale: "#eff1f2", rule: "#c6cbcf", accent: "#9fd0f0", underline: "#333a40" },
 } as const;
 
-/** Sizes in points, as in Word. Nothing on the site is larger than 13. */
+/** Sizes in points, as in Word. Only the menu, at 14, is larger than 13. */
 export const textSizes = {
   "10": { label: "10", value: "10pt" },
   "11": { label: "11", value: "11pt" },

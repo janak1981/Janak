@@ -5,6 +5,7 @@ Sign in at `https://janakbahadur.com.np/admin` with the admin password.
 - **Home** edits every section of the home page, the portrait, and contact details.
 - **Design** sets the fonts, colours, text size, and paragraph style for the whole site.
   Sizes are in points, as in Word: headings 13, text 12. Nothing can be set above 13.
+  The menu is fixed at 14 and the thought for the day at 13.
 - Longer text boxes have a formatting toolbar: headings, font, size, colour, bold, lists, links, and alignment.
 - **Pages** edits Introduction, CV, Articles, Literature, Reading, and the others. **In the site menu**
   shows or hides a page. Introduction shows the full biography from **Home**,

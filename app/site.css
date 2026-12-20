@@ -24,12 +24,12 @@
 
 .site-header { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 4px 32px; padding-block: 20px; }
 .site-header a { display: inline-flex; align-items: center; min-height: 44px; }
-.site-header nav { display: flex; flex-wrap: wrap; column-gap: 28px; }
+.site-header nav { font-size: 14pt; display: flex; flex-wrap: wrap; column-gap: 28px; }
 .site-header nav a:hover, .site-header nav a[aria-current] { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 6px; }
 
-.thought { padding-block: clamp(16px, 2.5vw, 32px) clamp(8px, 1.5vw, 16px); }
-.thought h2 { color: var(--pine); }
-.thought blockquote { max-width: 760px; margin: 16px 0; padding-left: 20px; border-left: 3px solid var(--marigold); font-style: italic; line-height: 1.7; }
+.thought { font-size: 13pt; text-align: center; padding-block: clamp(16px, 2.5vw, 32px) clamp(8px, 1.5vw, 16px); }
+.site .thought h2 { color: var(--pine); font-size: 13pt; }
+.thought blockquote { max-width: 760px; margin: 16px auto; font-style: italic; line-height: 1.7; text-wrap: balance; }
 .hero { display: flex; flex-wrap: wrap; align-items: flex-end; gap: clamp(32px, 5vw, 72px); padding-block: clamp(24px, 4vw, 56px) clamp(48px, 6vw, 80px); }
 .hero-copy { flex: 999 1 520px; min-width: 0; }
 .hero h1 { font-size: var(--heading-size, 13pt); line-height: 1.35; }
