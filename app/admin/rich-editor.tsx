@@ -24,12 +24,14 @@ import {
 import { fonts } from "@/lib/design";
 import { toHtml } from "@/lib/rich-text";
 
+// In points, as in Word. 13 is the largest size used on the site.
 const sizes = [
-  ["", "Normal size"],
-  ["0.85em", "Small"],
-  ["1.25em", "Large"],
-  ["1.6em", "Extra large"],
-  ["2em", "Huge"],
+  ["", "Site size"],
+  ["9pt", "9"],
+  ["10pt", "10"],
+  ["11pt", "11"],
+  ["12pt", "12"],
+  ["13pt", "13"],
 ];
 
 // Every colour here is readable on the white and pale parts of the site.

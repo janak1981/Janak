@@ -42,10 +42,11 @@ export function DesignEditor({ design, onChange }: { design: SiteDesign; onChang
           </fieldset>
         </div>
         <div className="editor-panel">
-          <div className="panel-heading"><Type size={17} /><div><strong>Fonts and paragraphs</strong><span>These apply to the whole site. Text you format yourself keeps its own style.</span></div></div>
+          <div className="panel-heading"><Type size={17} /><div><strong>Fonts and paragraphs</strong><span>Sizes are in points, as in Word, and apply to the whole site. Text you format yourself keeps its own style.</span></div></div>
           <div className="form-grid">
-            {select("headingFont", "Headings and menus", fonts)}
-            {select("bodyFont", "Paragraphs", fonts)}
+            {select("headingFont", "Headings and menus font", fonts)}
+            {select("bodyFont", "Text font", fonts)}
+            {select("headingSize", "Heading size", textSizes)}
             {select("textSize", "Text size", textSizes)}
             {select("lineSpacing", "Space between lines", lineSpacings)}
             {select("paragraphSpacing", "Space between paragraphs", paragraphSpacings)}

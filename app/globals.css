@@ -313,8 +313,10 @@ button { color: inherit; }
 .design-reset { justify-self: start; min-height: 44px; padding: 0; border: 0; background: transparent; text-decoration: underline; text-underline-offset: 4px; cursor: pointer; }
 .design-preview { position: sticky; top: 16px; border: 1px solid #c9d3cc; }
 .design-preview-main { padding: 28px; }
-.site.design-preview h2 { margin-bottom: 18px; color: var(--pine); font-size: 40px; }
-.design-preview-band { display: flex; justify-content: space-between; gap: 16px; padding: 20px 28px; background: var(--pine); color: #fff; font-size: 24px; }
+.site.design-preview h2 { margin-bottom: 18px; color: var(--pine); }
+.design-preview-band { display: flex; justify-content: space-between; gap: 16px; padding: 20px 28px; background: var(--pine); color: #fff; }
 .design-preview-band span { color: var(--marigold); font-weight: 600; }
-.design-preview-foot { padding: 20px 28px; background: var(--marigold); font-size: 24px; font-weight: 600; }
+.design-preview-foot { padding: 20px 28px; background: var(--marigold); font-size: var(--heading-size); font-weight: 700; }
 @media (max-width: 1100px) { .design-editor { grid-template-columns: minmax(0, 1fr); } .design-preview { position: static; } }
+/* Text boxes use the same default font as the site. */
+.rich-editor { --sans: Cardo, Martel, serif; --serif: Cardo, Martel, serif; }

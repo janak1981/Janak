@@ -1,4 +1,6 @@
 export const fonts = {
+  // Cardo has no Nepali letters, so Martel supplies them.
+  cardo: { label: "Cardo", stack: "Cardo, Martel, serif" },
   anek: { label: "Anek Latin", stack: '"Anek Latin Variable", "Segoe UI", sans-serif' },
   mukta: { label: "Mukta (English and Nepali)", stack: "Mukta, sans-serif" },
   source: { label: "Source Sans", stack: '"Source Sans 3 Variable", sans-serif' },
@@ -16,11 +18,12 @@ export const palettes = {
   charcoal: { label: "Charcoal and sky", main: "#333a40", ink: "#16191c", pale: "#eff1f2", rule: "#c6cbcf", accent: "#9fd0f0", underline: "#333a40" },
 } as const;
 
+/** Sizes in points, as in Word. Nothing on the site is larger than 13. */
 export const textSizes = {
-  small: { label: "Small", value: "16px" },
-  normal: { label: "Normal", value: "18px" },
-  large: { label: "Large", value: "20px" },
-  extra: { label: "Extra large", value: "22px" },
+  "10": { label: "10", value: "10pt" },
+  "11": { label: "11", value: "11pt" },
+  "12": { label: "12", value: "12pt" },
+  "13": { label: "13", value: "13pt" },
 } as const;
 
 export const lineSpacings = {
@@ -43,6 +46,7 @@ export const alignments = {
 export type SiteDesign = {
   headingFont: keyof typeof fonts;
   bodyFont: keyof typeof fonts;
+  headingSize: keyof typeof textSizes;
   palette: keyof typeof palettes;
   textSize: keyof typeof textSizes;
   lineSpacing: keyof typeof lineSpacings;
@@ -51,10 +55,11 @@ export type SiteDesign = {
 };
 
 export const defaultDesign: SiteDesign = {
-  headingFont: "anek",
-  bodyFont: "martel",
+  headingFont: "cardo",
+  bodyFont: "cardo",
+  headingSize: "13",
   palette: "pine",
-  textSize: "normal",
+  textSize: "12",
   lineSpacing: "normal",
   paragraphSpacing: "normal",
   alignment: "left",
@@ -63,6 +68,7 @@ export const defaultDesign: SiteDesign = {
 const choices = {
   headingFont: fonts,
   bodyFont: fonts,
+  headingSize: textSizes,
   palette: palettes,
   textSize: textSizes,
   lineSpacing: lineSpacings,
@@ -71,7 +77,13 @@ const choices = {
 };
 
 export function completeDesign(saved: unknown): SiteDesign {
-  const given = (saved && typeof saved === "object" ? saved : {}) as Record<string, unknown>;
+  const given = { ...(saved && typeof saved === "object" ? saved : {}) } as Record<string, unknown>;
+  // Designs saved before sizes had numbers move to the new fonts and sizes.
+  // Their colours and spacing are kept.
+  if (!("headingSize" in given)) {
+    delete given.headingFont;
+    delete given.bodyFont;
+  }
   return Object.fromEntries(
     Object.entries(defaultDesign).map(([key, fallback]) => {
       const value = given[key];
@@ -93,6 +105,7 @@ export function designStyle(design: SiteDesign) {
     "--rule": colors.rule,
     "--marigold": colors.accent,
     "--underline": colors.underline,
+    "--heading-size": textSizes[design.headingSize].value,
     "--text-size": textSizes[design.textSize].value,
     "--leading": lineSpacings[design.lineSpacing].value,
     "--paragraph-gap": paragraphSpacings[design.paragraphSpacing].value,

@@ -1,4 +1,7 @@
 import type { Metadata } from "next";
+import "@fontsource/cardo/400.css";
+import "@fontsource/cardo/400-italic.css";
+import "@fontsource/cardo/700.css";
 import "@fontsource-variable/anek-latin";
 import "@fontsource/martel/400.css";
 import "@fontsource/martel/600.css";

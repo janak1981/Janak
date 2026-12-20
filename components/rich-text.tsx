@@ -9,7 +9,8 @@ const options: sanitizeHtml.IOptions = {
     "*": {
       "text-align": [/^(left|center|right|justify)$/],
       "font-family": [/^["'\w\s,-]{1,120}$/],
-      "font-size": [/^\d(\.\d+)?em$/],
+      // Larger sizes chosen in earlier versions are dropped.
+      "font-size": [/^(9|1[0-3])pt$/, /^0\.\d+em$/],
       color: [/^#[0-9a-f]{6}$/i, /^rgb\(\d{1,3}, ?\d{1,3}, ?\d{1,3}\)$/],
     },
   },
