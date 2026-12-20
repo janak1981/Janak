@@ -357,6 +357,7 @@ export function AdminApp({
                   <div className="entry-editor" key={`${activePage.id}-${index}`}>
                     <div className="entry-editor-title"><span>ENTRY {String(index + 1).padStart(2, "0")}</span><span className="entry-editor-actions">{index > 0 && <button onClick={() => moveEntryUp(activePage.id, index)} aria-label={`Move ${entry.title || "entry"} up`}><ArrowUp size={16} /></button>}<button onClick={() => removeEntry(activePage.id, index)} aria-label={`Delete ${entry.title || "entry"}`}><Trash2 size={15} /></button></span></div>
                     <div className="form-grid">
+                      {activePage.slug === "cv" && <label className="full-field">Section heading (optional)<input value={entry.section ?? ""} onChange={(event) => updateEntry(activePage.id, index, "section", event.target.value)} /><small className="field-hint">Leave blank to stay in the same section as the entry above.</small></label>}
                       <label>Title<input value={entry.title} onChange={(event) => updateEntry(activePage.id, index, "title", event.target.value)} /></label>
                       <label>Date, type, or context<input value={entry.meta} onChange={(event) => updateEntry(activePage.id, index, "meta", event.target.value)} /></label>
                       <RichEditor key={`${activePage.id}-${index}-${editorVersion}`} label="Description" value={entry.description} onChange={(value) => updateEntry(activePage.id, index, "description", value)} />

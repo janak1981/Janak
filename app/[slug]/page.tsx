@@ -5,8 +5,21 @@ import { SiteHeader } from "@/components/site-header";
 import { SiteFooter } from "@/components/site-footer";
 import { designStyle } from "@/lib/design";
 import { EntryList } from "@/components/entry-list";
+import type { PortfolioEntry } from "@/lib/content";
 
 export const dynamic = "force-dynamic";
+
+/** Splits entries wherever a new section heading starts. */
+function groupBySection(entries: PortfolioEntry[]) {
+  const groups: { section: string; entries: PortfolioEntry[] }[] = [];
+  for (const entry of entries) {
+    const section = entry.section?.trim() ?? "";
+    const current = groups.at(-1);
+    if (current && (!section || section === current.section)) current.entries.push(entry);
+    else groups.push({ section, entries: [entry] });
+  }
+  return groups;
+}
 
 type Props = { params: Promise<{ slug: string }> };
 
@@ -23,8 +36,13 @@ export default async function ContentPage({ params }: Props) {
   const page = pages.find((item) => item.slug === slug);
   if (!page) notFound();
   // The CV also lists the roles kept on the Experience page, so they are
-  // only ever typed in once.
+  // only ever typed in once. Roles the CV already covers are skipped.
   const experience = slug === "cv" ? pages.find((item) => item.slug === "experience") : undefined;
+  const groups = groupBySection(page.entries);
+  const otherRoles = experience?.entries.filter(
+    (role) => !page.entries.some((entry) => entry.title.includes(role.title)),
+  );
+  const listsExperience = groups.some((group) => group.section === experience?.title);
 
   return (
     <div className="site" style={designStyle(design)}>
@@ -33,14 +51,19 @@ export default async function ContentPage({ params }: Props) {
         <h1>{page.title}</h1>
         <p className="inner-intro">{page.description}</p>
         {page.entries.length > 0 ? (
-          <div className={`entries-${page.kind}`}><EntryList entries={page.entries} /></div>
+          groups.map((group, index) => (
+            <section key={index} className={`entries-${page.kind}${group.section ? " inner-section" : ""}`}>
+              {group.section && <h2>{group.section}</h2>}
+              <EntryList entries={group.entries} level={group.section ? 3 : 2} />
+            </section>
+          ))
         ) : (
           <p>Nothing has been added here yet. Please check back soon.</p>
         )}
-        {experience && experience.entries.length > 0 && (
+        {experience && otherRoles && otherRoles.length > 0 && (
           <section className="inner-section">
-            <h2>{experience.title}</h2>
-            <EntryList entries={experience.entries} level={3} />
+            <h2>{listsExperience ? "Other experience" : experience.title}</h2>
+            <EntryList entries={otherRoles} level={3} />
           </section>
         )}
       </main>

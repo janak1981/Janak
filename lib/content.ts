@@ -1,6 +1,9 @@
+import { cvEntries } from "@/lib/cv";
 import { completeDesign, defaultDesign, type SiteDesign } from "@/lib/design";
 
 export type PortfolioEntry = {
+  /** Heading this entry sits under. Blank continues the section above. Used on the CV. */
+  section?: string;
   title: string;
   meta: string;
   description: string;
@@ -184,18 +187,7 @@ export const starterContent: CompletePortfolioContent = {
       eyebrow: "The details",
       description: "Education, appointments, research interests, and selected work.",
       kind: "timeline",
-      entries: [
-        {
-          title: "PhD",
-          meta: "In progress",
-          description: "Mid-West University, Nepal. Research on the hermeneutical challenges facing Nepali churches.",
-          href: "",
-        },
-        { title: "Mission Studies", meta: "Pune, India", description: "Union Biblical Seminary", href: "" },
-        { title: "M.Ed. in STEAM Education", meta: "Nepal", description: "Kathmandu University", href: "" },
-        { title: "MA in English Literature", meta: "Nepal", description: "Kathmandu University", href: "" },
-        { title: "BA in English Literature", meta: "Nepal", description: "Tribhuvan University", href: "" },
-      ],
+      entries: cvEntries,
     },
   ],
 };
@@ -232,6 +224,14 @@ function completeHome(home: unknown): PortfolioHome {
   };
 }
 
+// The education-only list the CV page started with. Saved content that still
+// holds it gets the full CV; a CV that has been edited is left alone.
+const shortCvTitles = ["PhD", "Mission Studies", "M.Ed. in STEAM Education", "MA in English Literature", "BA in English Literature"];
+
+function isShortCv(entries: PortfolioEntry[]) {
+  return entries.length === shortCvTitles.length && entries.every((entry, index) => entry.title === shortCvTitles[index]);
+}
+
 /** Fills in anything saved content predates, and drops leftover placeholders. */
 export function completeContent(content: PortfolioContent): CompletePortfolioContent {
   return {
@@ -239,6 +239,7 @@ export function completeContent(content: PortfolioContent): CompletePortfolioCon
     home: completeHome(content.home),
     design: completeDesign(content.design),
     pages: content.pages.map((page) => {
+      if (page.id === "cv" && isShortCv(page.entries)) return { ...page, entries: cvEntries };
       const entries = page.entries.filter((entry) => !placeholderDescriptions.has(entry.description));
       if (entries.length === page.entries.length) return page;
       const starter = starterContent.pages.find((item) => item.id === page.id);
@@ -277,6 +278,7 @@ export function isPortfolioContent(value: unknown): value is PortfolioContent {
         Array.isArray(page.entries) &&
         page.entries.every(
           (entry) =>
+            (entry.section === undefined || typeof entry.section === "string") &&
             typeof entry.title === "string" &&
             typeof entry.meta === "string" &&
             typeof entry.description === "string" &&
