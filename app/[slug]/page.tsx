@@ -53,7 +53,13 @@ export default async function ContentPage({ params }: Props) {
       <main className="wrap inner-page">
         <h1>{page.title}</h1>
         <p className="inner-intro">{page.description}</p>
-        {biography && <RichText className="inner-text" text={biography} />}
+        {biography && (
+          <div className="introduction">
+            {/* A portrait chosen in the admin replaces this one. */}
+            <img src={home.portraitUrl || "/janak-bc.jpg"} alt={`Portrait of ${settings.name}`} />
+            <RichText text={biography} />
+          </div>
+        )}
         {page.entries.length > 0 ? (
           groups.map((group, index) => (
             <section key={index} className={`entries-${page.kind}${group.section ? " inner-section" : ""}`}>

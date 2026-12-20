@@ -7,7 +7,8 @@ Sign in at `https://janakbahadur.com.np/admin` with the admin password.
   Sizes are in points, as in Word: headings 13, text 12. Nothing can be set above 13.
 - Longer text boxes have a formatting toolbar: headings, font, size, colour, bold, lists, links, and alignment.
 - **Pages** edits Introduction, CV, Articles, Literature, Reading, and the others. **In the site menu**
-  shows or hides a page. Introduction shows the full biography from **Home**. Experience entries also appear on the home page,
+  shows or hides a page. Introduction shows the full biography from **Home**,
+  with the portrait set there or, if none is set, `public/janak-bc.jpg`. Experience entries also appear on the home page,
   and on the CV unless the CV already has that role. On the CV, **Section heading** groups entries.
 - **Save changes** publishes immediately.
 

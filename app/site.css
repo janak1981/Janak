@@ -78,7 +78,9 @@
 .inner-page h1 { font-size: var(--heading-size, 13pt); line-height: 1.35; }
 .site .inner-intro { max-width: 620px; margin-top: 20px; font-size: var(--text-size, 12pt); }
 .inner-page > p:last-child { margin-top: 40px; }
-.inner-text { max-width: 720px; margin-top: 20px; }
+.introduction { display: flex; flex-direction: row-reverse; justify-content: space-between; align-items: flex-start; gap: clamp(28px, 5vw, 72px); margin-top: 20px; }
+.introduction img { flex: none; width: 240px; aspect-ratio: 1; object-fit: cover; }
+.introduction .rich { flex: 0 1 720px; min-width: 0; }
 .inner-section { margin-top: clamp(32px, 4vw, 48px); }
 
 .site-footer { background: var(--marigold); }
@@ -91,6 +93,8 @@
 .site-footer-base { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 4px 32px; margin-top: clamp(36px, 5vw, 72px); }
 
 @media (max-width: 760px) {
+  .introduction { flex-direction: column; }
+  .introduction img { width: 200px; }
   .entry-list > li, .entries-cards .entry-list > li { grid-template-columns: minmax(0, 1fr); }
   .entries-cards .entry-list > li .entry-when, .entries-cards .entry-list > li > .rich { grid-column: 1; grid-row: auto; }
   .statement-note { min-height: 0; }
