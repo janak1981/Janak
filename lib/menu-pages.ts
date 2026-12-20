@@ -1,7 +1,7 @@
 import type { PortfolioEntry, PortfolioPage } from "@/lib/content";
 
 /** Saved content with this number already has the menu below. */
-export const MENU_VERSION = 2;
+export const MENU_VERSION = 3;
 
 const articles: PortfolioEntry[] = [
   {
@@ -88,10 +88,22 @@ const literaturePage: PortfolioPage = {
   entries: literature,
 };
 
-const menuOrder = ["introduction", "cv", "writing", "literature", "books"];
+const menuOrder = ["introduction", "writing", "literature", "books"];
+
+/** The CV comes last, next to Contact. */
+function orderMenu(pages: PortfolioPage[]) {
+  const place = (page: PortfolioPage) => {
+    if (page.id === "cv") return menuOrder.length + 1;
+    const index = menuOrder.indexOf(page.id);
+    return index < 0 ? menuOrder.length : index;
+  };
+  return [...pages].sort((a, b) => place(a) - place(b));
+}
 
 /** Moves pages saved under the earlier menu to the current one. Runs until the first save. */
-export function updateMenu(saved: PortfolioPage[]): PortfolioPage[] {
+export function updateMenu(saved: PortfolioPage[], savedVersion?: number): PortfolioPage[] {
+  // Version 2 differs only in where the CV sits.
+  if (savedVersion === 2) return orderMenu(saved);
   const free = (slug: string, id: string) => !saved.some((page) => page.slug === slug && page.id !== id);
   const pages = saved.map((page): PortfolioPage => {
     if (page.id === "experience") return { ...page, inMenu: false };
@@ -114,9 +126,5 @@ export function updateMenu(saved: PortfolioPage[]): PortfolioPage[] {
   for (const page of [introductionPage, literaturePage]) {
     if (!pages.some((item) => item.id === page.id || item.slug === page.slug)) pages.push(page);
   }
-  const place = (page: PortfolioPage) => {
-    const index = menuOrder.indexOf(page.id);
-    return index < 0 ? menuOrder.length : index;
-  };
-  return pages.sort((a, b) => place(a) - place(b));
+  return orderMenu(pages);
 }

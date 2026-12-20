@@ -251,7 +251,7 @@ export function completeContent(content: PortfolioContent): CompletePortfolioCon
     menuVersion: MENU_VERSION,
     home: completeHome(content.home),
     design: completeDesign(content.design),
-    pages: content.menuVersion === MENU_VERSION ? pages : updateMenu(pages),
+    pages: content.menuVersion === MENU_VERSION ? pages : updateMenu(pages, content.menuVersion),
   };
 }
 
